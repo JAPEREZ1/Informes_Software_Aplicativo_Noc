@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMS Lab · Seguridad, respaldos y Elementor</title>
+<style>
+:root{--bg:#faf9f6;--ink:#23262b;--mut:#6b7078;--line:#e6e3dc;--a:#23262b;--a2:#efeee9}
+body[data-t=seg]{--a:#e8503f;--a2:#fff0ee}
+body[data-t=bak]{--a:#2f6fe4;--a2:#eaf2ff}
+body[data-t=ele]{--a:#c026d3;--a2:#fbebfd}
+body[data-t=jue]{--a:#0f9d6e;--a2:#e7f8f1}
+body[data-t=vid]{--a:#d98a06;--a2:#fef4df}
+body[data-t=cre]{--a:#5159e0;--a2:#eceeff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;align-items:center;padding:10px 20px;background:rgba(250,249,246,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto}
+.logo{font-weight:800;margin-right:14px;white-space:nowrap;letter-spacing:-.02em}
+.logo b{color:var(--a);transition:color .4s}
+nav button{border:0;background:none;padding:8px 14px;border-radius:99px;cursor:pointer;font:600 .92rem inherit;font-family:inherit;color:var(--mut);white-space:nowrap;transition:.25s}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--a2);color:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+main{max-width:920px;margin:auto;padding:36px 20px 70px}
+.view{display:none}
+.view.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h1{font-size:clamp(2rem,5.5vw,3.2rem);letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+h2{font-size:1.35rem;margin:38px 0 6px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin-bottom:6px}
+.lead{font-size:1.1rem;color:var(--mut);max-width:60ch}
+.mut{color:var(--mut);font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid .card{margin:0}
+.ico{font-size:1.6rem;display:block;margin-bottom:6px}
+.pick{cursor:pointer;transition:transform .25s,border-color .25s;text-align:left}
+.pick:hover{transform:translateY(-4px);border-color:var(--a)}
+.btn{border:0;background:var(--a);color:#fff;padding:10px 18px;border-radius:12px;font:600 .95rem inherit;font-family:inherit;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:scale(1.04)}
+.btn.ghost{background:var(--a2);color:var(--a)}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:12px 14px;border-radius:12px;margin:8px 0;cursor:pointer;font:inherit;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--a);transform:translateX(5px)}
+.ok{background:#e7f8f1!important;border-color:#0f9d6e!important}
+.bad{background:#ffecec!important;border-color:#e11d48!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--a);border-radius:9px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+code{font-family:ui-monospace,Menlo,monospace;background:#f1efe9;border-radius:6px;padding:2px 6px;font-size:.88em}
+pre{font-family:ui-monospace,Menlo,monospace;background:#23262b;color:#f3f1ea;border-radius:12px;padding:14px;overflow-x:auto;margin:10px 0;font-size:.85rem}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.chk input{accent-color:var(--a);width:18px;height:18px}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.mc{border:1px solid var(--line);border-radius:14px;background:var(--a2);color:var(--a);font:700 1.4rem inherit;font-family:inherit;min-height:84px;padding:8px;cursor:pointer;transition:transform .35s,background .3s}
+.mc.up,.mc.done{font-size:.8rem;font-weight:600;color:var(--ink);background:#fff}
+.mc.up{transform:rotateY(360deg)}
+.mc.done{background:#e7f8f1;color:#047857}
+.canvas{min-height:170px;border:2px dashed var(--line);border-radius:14px;padding:12px;margin:12px 0;transition:max-width .4s;display:flex;flex-direction:column;gap:8px}
+.canvas.mob{max-width:300px;margin:12px auto}
+.w{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 30px 10px 12px;background:#fff;animation:in .3s}
+.w .x{position:absolute;top:6px;right:9px;cursor:pointer;color:var(--mut)}
+.w .img{height:70px;border-radius:8px;background:linear-gradient(135deg,var(--a2),#fff);display:grid;place-items:center;font-size:1.8rem}
+.w .sp{height:22px;border:1px dashed var(--line);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vf{aspect-ratio:16/9;border-radius:16px;background:var(--a2);display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--a);font-weight:600}
+.vf iframe{width:100%;height:100%;border:0}
+input[type=text]{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--a2);color:var(--a);display:grid;place-items:center;font-size:2rem;font-weight:800;animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.cf{position:fixed;top:-30px;font-size:22px;pointer-events:none;z-index:99;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-t="ini">
+<nav>
+  <span class="logo">CMS<b>Lab</b></span>
+  <button class="on" data-v="ini">Inicio</button>
+  <button data-v="seg">Seguridad en CMS</button>
+  <button data-v="bak">Respaldo y restauración</button>
+  <button data-v="ele">Elementor</button>
+  <button data-v="jue">Juegos</button>
+  <button data-v="vid">Video</button>
+  <button data-v="cre">Creador</button>
+</nav>
+<main>
+
+<section class="view on" id="v-ini">
+  <h1>Aprende CMS jugando.</h1>
+  <p class="lead">Tres temas de WordPress, cada uno con su propia forma de aprender: escenarios, práctica guiada y construcción. Completa las actividades y llena tu progreso.</p>
+  <h2>Elige un tema</h2>
+  <div class="grid">
+    <button class="card pick" data-go="seg"><span class="ico">🛡️</span><h3>Seguridad en CMS</h3><p class="mut">Aprendes con escenarios de ataque.</p><div class="bar"><i class="pb-seg"></i></div></button>
+    <button class="card pick" data-go="bak"><span class="ico">🗄️</span><h3>Respaldo y restauración</h3><p class="mut">Aprendes con práctica guiada.</p><div class="bar"><i class="pb-bak"></i></div></button>
+    <button class="card pick" data-go="ele"><span class="ico">🎨</span><h3>Elementor en WP</h3><p class="mut">Aprendes construyendo una página.</p><div class="bar"><i class="pb-ele"></i></div></button>
+  </div>
+</section>
+
+<section class="view" id="v-seg">
+  <h1>Seguridad en CMS</h1>
+  <p class="lead">Un CMS como WordPress es un blanco frecuente porque está en millones de sitios. Defenderlo es cuestión de hábitos, no de magia.</p>
+  <h2>Concepto</h2><div class="grid" id="c-seg"></div>
+  <h2>Práctica: escenarios de ataque</h2>
+  <p class="mut">Lee cada situación y elige la defensa correcta.</p>
+  <div class="card" id="esc"></div>
+  <div class="bar"><i class="pb-seg"></i></div>
+  <h2>Mini-juego</h2>
+  <div class="card row">Pon a prueba todo lo visto en un quiz con 3 vidas. <button class="btn" data-go="jue" data-g="quiz">Jugar quiz</button></div>
+</section>
+
+<section class="view" id="v-bak">
+  <h1>Respaldo y restauración de bases de datos</h1>
+  <p class="lead">Un respaldo que nunca probaste restaurar es solo una esperanza. Aquí practicas el proceso completo.</p>
+  <h2>Concepto</h2><div class="grid" id="c-bak"></div>
+  <h2>Práctica: crea tu respaldo</h2>
+  <p class="mut">Marca cada paso a medida que lo entiendas. <b id="chkn">0/6</b></p>
+  <div class="card" id="chk"></div>
+  <p class="mut">Comandos de referencia (MySQL):</p>
+<pre>mysqldump -u usuario -p nombre_bd &gt; respaldo.sql
+mysql -u usuario -p nombre_bd &lt; respaldo.sql</pre>
+  <div class="bar"><i class="pb-bak"></i></div>
+  <h2>Mini-juego</h2>
+  <div class="card row">Ordena los pasos de una restauración sin equivocarte. <button class="btn" data-go="jue" data-g="ord">Jugar ahora</button></div>
+</section>
+
+<section class="view" id="v-ele">
+  <h1>Elementor en WordPress</h1>
+  <p class="lead">Elementor te deja diseñar páginas arrastrando bloques, sin escribir código. Pruébalo aquí en pequeño.</p>
+  <h2>Concepto</h2><div class="grid" id="c-ele"></div>
+  <h2>Práctica: arma tu página</h2>
+  <p class="mut">Agrega un Encabezado, una Imagen, un Texto y un Botón. Después prueba la vista móvil.</p>
+  <div class="row" id="pal"></div>
+  <div class="canvas" id="canvas"></div>
+  <div class="row"><button class="btn ghost" id="mob">Alternar vista móvil</button><b id="need"></b></div>
+  <div class="bar"><i class="pb-ele"></i></div>
+  <h2>Mini-juego</h2>
+  <div class="card row">Une cada término con su definición. <button class="btn" data-go="jue" data-g="mem">Jugar memoria</button></div>
+</section>
+
+<section class="view" id="v-jue">
+  <h1>Juegos</h1>
+  <p class="lead">Repasa los tres temas. Cada juego completado suma a tu progreso.</p>
+  <div class="row" id="gtabs" style="margin:18px 0">
+    <button class="btn" data-g="quiz">Quiz</button>
+    <button class="btn" data-g="mem">Memoria</button>
+    <button class="btn" data-g="ord">Ordenar pasos</button>
+  </div>
+  <div class="card" id="gbox"></div>
+</section>
+
+<section class="view" id="v-vid">
+  <h1>Video</h1>
+  <p class="lead">Pega el enlace de un video de YouTube sobre el tema y míralo aquí.</p>
+  <div class="vf" id="vf" style="margin:18px 0">▶ Pega un enlace para cargar el video</div>
+  <div class="row"><input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." aria-label="Enlace de YouTube"><button class="btn" id="vbtn">Cargar video</button></div>
+  <p class="mut" id="vmsg" style="margin-top:10px"></p>
+</section>
+
+<section class="view" id="v-cre">
+  <h1>Creador</h1>
+  <div class="card row" style="gap:22px;padding:28px">
+    <div class="avatar">FM</div>
+    <div>
+      <h3 style="font-size:1.5rem">Felipe Molina</h3>
+      <p class="mut">Estudiante de desarrollo de software</p>
+      <p style="margin-top:10px;max-width:46ch">Proyecto de estudio sobre seguridad en CMS, respaldo y restauración de bases de datos, y Elementor en WordPress.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const S={seg:new Set,bak:new Set,ele:new Set},N={seg:3,bak:4,ele:3};
+
+function mark(t,k){(Array.isArray(t)?t:[t]).forEach(x=>{S[x].add(k);$$('.pb-'+x).forEach(b=>b.style.width=S[x].size/N[x]*100+'%')})}
+function boom(){for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.textContent=['🎉','✨','⭐','💎'][i%4];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.append(s);setTimeout(()=>s.remove(),2600)}}
+function go(v,g){
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+  document.body.dataset.t=v;scrollTo({top:0,behavior:'smooth'});
+  if(g)game(g);
+}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.g));
+
+/* Contenido de los conceptos */
+const C={
+seg:[['🔑','Acceso','Contraseñas largas, usuario no predecible y verificación en dos pasos (2FA).'],['🧩','Plugins y temas','Instala solo de fuentes confiables y elimina los que no uses o no se actualicen.'],['🔄','Actualizaciones','Núcleo, plugins y temas al día: la mayoría de ataques usa fallos ya corregidos.'],['🛡️','Defensa','HTTPS, firewall web (WAF), límite de intentos de login y permisos correctos de archivos.']],
+bak:[['🗄️','Qué respaldar','La base de datos (contenido, usuarios, ajustes) y la carpeta wp-content (temas, plugins, medios).'],['3-2-1','Regla 3-2-1','3 copias, en 2 tipos de medio distintos y 1 fuera del servidor.'],['📤','Exportar','Con phpMyAdmin o con el comando mysqldump.'],['📥','Restaurar','Importar el .sql en una BD limpia, devolver los archivos y revisar wp-config.php.']],
+ele:[['🖱️','Editor visual','Construyes páginas arrastrando y soltando, sin escribir código.'],['📦','Contenedores','Organizan el diseño de la página; dentro van los widgets.'],['🧱','Widgets','Bloques de contenido: encabezado, imagen, texto, botón, formulario.'],['📱','Responsive','Ajustas cómo se ve el diseño en escritorio, tablet y móvil.']]};
+Object.entries(C).forEach(([k,a])=>$('#c-'+k).innerHTML=a.map(([i,t,d])=>`<div class="card"><span class="ico">${i}</span><h3>${t}</h3><p class="mut">${d}</p></div>`).join(''));
+
+/* Preguntas */
+const E=[
+{q:'Tu registro muestra miles de intentos fallidos de login en wp-login.php.',o:['Limitar intentos de login y activar 2FA','Borrar el plugin de caché','Ignorarlo: es normal'],a:0,w:'Es fuerza bruta. Limitar intentos y pedir un segundo factor la frena.'},
+{q:'Un plugin lleva 2 años sin actualizarse y tiene una vulnerabilidad conocida.',o:['Dejarlo, todavía funciona','Desactivarlo y reemplazarlo por uno mantenido','Cambiarle el nombre a la carpeta'],a:1,w:'Un plugin abandonado es una puerta abierta. Se reemplaza.'},
+{q:'Tu usuario administrador se llama admin y su clave es 12345.',o:['Está bien si el sitio es pequeño','Usar un usuario único, clave larga y 2FA','Solo cambiar la clave a 12345678'],a:1,w:'Usuario y clave predecibles son lo primero que prueba un atacante.'}];
+const Q=[...E,
+{q:'¿Dónde es más seguro descargar plugins?',o:['Sitios de plugins gratis "nulled"','Repositorio oficial o proveedores confiables','Cualquier enlace de un foro'],a:1,w:'Los plugins pirateados suelen traer código malicioso.'},
+{q:'La regla 3-2-1 de respaldos significa:',o:['3 copias, 2 medios distintos, 1 fuera del servidor','3 BD, 2 usuarios, 1 contraseña','3 respaldos al día'],a:0,w:'Así un solo fallo no destruye todas tus copias.'},
+{q:'¿Qué comando exporta una base de datos MySQL?',o:['mysqlimport','mysqldump','mysqlcheck'],a:1,w:'mysqldump genera el archivo .sql con la estructura y los datos.'},
+{q:'Además de la BD, ¿qué carpeta respaldas en WordPress?',o:['wp-content','wp-includes','wp-json'],a:0,w:'Ahí viven tus temas, plugins y archivos subidos.'},
+{q:'¿Qué es un widget en Elementor?',o:['Un tipo de base de datos','Un bloque de contenido que arrastras a la página','Un plugin de seguridad'],a:1,w:'Encabezado, imagen, texto y botón son widgets.'},
+{q:'¿Cómo revisas el diseño en móvil dentro de Elementor?',o:['Con el modo responsive del editor','Reinstalando el tema','No se puede'],a:0,w:'El modo responsive te deja ajustar cada dispositivo.'}];
+
+/* Motor de preguntas (escenarios y quiz) */
+function ask(box,items,lives,done){
+  let i=0,s=0,l=lives;
+  const show=()=>{
+    if(i>=items.length||l===0){
+      box.innerHTML=`<h3>${l===0?'Sin vidas 💔':'¡Terminaste!'}</h3><p class="mut">Aciertos: ${s}/${items.length}</p><br><button class="btn">Repetir</button>`;
+      $('button',box).onclick=()=>ask(box,items,lives,done);
+      if(l!==0&&s/items.length>=.7)boom();
+      done&&done(s,items.length);return;}
+    const it=items[i];
+    box.innerHTML=`<p class="mut">Pregunta ${i+1} de ${items.length}${lives?' · '+'❤️'.repeat(l):''}</p><h3>${it.q}</h3>`;
+    let locked=false;
+    it.o.forEach((t,k)=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=t;
+      b.onclick=()=>{
+        if(locked)return;locked=true;
+        const all=$$('.opt',box);
+        if(k==it.a){b.classList.add('ok');s++}
+        else{b.classList.add('bad');all[it.a].classList.add('ok');if(lives)l--}
+        box.insertAdjacentHTML('beforeend',`<p class="mut" style="margin:10px 0">${it.w}</p><button class="btn" id="nx">Siguiente</button>`);
+        $('#nx',box).onclick=()=>{i++;show()};
+      };
+      box.append(b);
+    });
+  };
+  show();
+}
+ask($('#esc'),E,null,s=>mark('seg','esc'));
+
+/* Checklist de respaldo */
+['Elegir qué respaldar: base de datos + wp-content','Exportar la BD a un archivo .sql','Comprimir la carpeta wp-content en un .zip','Guardar en 2 medios distintos (disco y nube)','Dejar 1 copia fuera del servidor','Probar la restauración en un entorno de prueba'].forEach(t=>{
+  const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox"><span>${t}</span>`;
+  $('input',l).onchange=()=>{const a=$$('#chk input'),d=a.filter(x=>x.checked).length;$('#chkn').textContent=d+'/'+a.length;if(d==a.length){boom();mark('bak','chk')}};
+  $('#chk').append(l);
+});
+
+/* Constructor Elementor */
+const WD={'Encabezado':'<h3>Título de tu página</h3>','Imagen':'<div class="img">🖼️</div>','Texto':'<p class="mut">Aquí va el texto de tu página.</p>','Botón':'<button class="btn">Llamada a la acción</button>','Espaciador':'<div class="sp"></div>'};
+let built=[],won=false;
+function drawBuild(){
+  const c=$('#canvas');c.innerHTML=built.length?'':'<p class="mut" style="margin:auto">Lienzo vacío. Agrega un widget de arriba.</p>';
+  built.forEach((w,i)=>{const d=document.createElement('div');d.className='w';d.innerHTML=WD[w]+'<span class="x" title="Quitar">✕</span>';$('.x',d).onclick=()=>{built.splice(i,1);drawBuild()};c.append(d)});
+  const need=['Encabezado','Imagen','Texto','Botón'].filter(n=>!built.includes(n));
+  $('#need').textContent=need.length?'Falta: '+need.join(', '):'¡Página completa! 🎉';
+  if(!need.length&&!won){won=true;boom();mark('ele','build')}
+}
+Object.keys(WD).forEach(k=>{const b=document.createElement('button');b.className='btn ghost';b.textContent='+ '+k;b.onclick=()=>{built.push(k);drawBuild()};$('#pal').append(b)});
+$('#mob').onclick=()=>$('#canvas').classList.toggle('mob');
+drawBuild();
+
+/* Juego: memoria */
+function mem(b){
+  const P=[['2FA','Segundo paso de verificación'],['mysqldump','Exporta una BD MySQL'],['Widget','Bloque de contenido en Elementor'],['WAF','Firewall de aplicaciones web'],['wp-config.php','Guarda las credenciales de la BD'],['Plugin','Extiende las funciones del CMS']];
+  const cs=P.flatMap((p,i)=>[[i,p[0]],[i,p[1]]]).sort(()=>Math.random()-.5);
+  let up=[],lock=false,found=0;
+  b.innerHTML='<p class="mut">Encuentra cada término con su definición.</p><div class="mem"></div>';
+  cs.forEach(([id,t])=>{
+    const c=document.createElement('button');c.className='mc';c.textContent='?';
+    c.onclick=()=>{
+      if(lock||c.classList.contains('up')||c.classList.contains('done'))return;
+      c.classList.add('up');c.textContent=t;up.push([c,id]);
+      if(up.length==2){
+        lock=true;const ok=up[0][1]==up[1][1];
+        setTimeout(()=>{
+          up.forEach(([x])=>{x.classList.remove('up');if(ok)x.classList.add('done');else x.textContent='?'});
+          up=[];lock=false;
+          if(ok&&++found==P.length){boom();mark(['seg','bak','ele'],'mem')}
+        },ok?500:900);
+      }
+    };
+    $('.mem',b).append(c);
+  });
+}
+
+/* Juego: ordenar pasos */
+function ord(b){
+  const St=['Poner el sitio en modo mantenimiento','Guardar una copia del estado actual','Crear o vaciar la base de datos','Importar el archivo .sql','Restaurar la carpeta wp-content','Revisar wp-config.php y probar el sitio'];
+  let n=0;
+  b.innerHTML='<p class="mut">Haz clic en los pasos de una restauración en el orden correcto.</p>';
+  St.map((t,i)=>[t,i]).sort(()=>Math.random()-.5).forEach(([t,i])=>{
+    const o=document.createElement('button');o.className='opt';o.textContent=t;
+    o.onclick=()=>{
+      if(i==n){n++;o.classList.add('ok');o.textContent=n+'. '+t;o.disabled=true;if(n==St.length){boom();mark('bak','ord')}}
+      else{o.classList.add('bad');setTimeout(()=>o.classList.remove('bad'),500)}
+    };
+    b.append(o);
+  });
+}
+
+function game(g){
+  $$('#gtabs button').forEach(x=>x.classList.toggle('ghost',x.dataset.g!=g));
+  const b=$('#gbox');b.innerHTML='';
+  if(g=='quiz')ask(b,Q,3,(s,n)=>{if(s/n>=.7)mark(['seg','bak','ele'],'quiz')});
+  else if(g=='mem')mem(b);else ord(b);
+}
+$$('#gtabs button').forEach(b=>b.onclick=()=>game(b.dataset.g));
+game('quiz');
+
+/* Video */
+function vid(){
+  const m=$('#url').value.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  if(!m){$('#vmsg').textContent='Enlace no válido. Usa un enlace de YouTube completo.';return}
+  $('#vf').innerHTML=`<iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#vmsg').innerHTML=`Si el video no carga, <a href="https://www.youtube.com/watch?v=${m[1]}" target="_blank" rel="noopener">ábrelo en YouTube</a>.`;
+}
+$('#vbtn').onclick=vid;
+</script>
+</body>
+</html>
