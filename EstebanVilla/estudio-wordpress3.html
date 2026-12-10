@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Estudio WordPress: Seguridad, Backups y Elementor</title>
+<style>
+:root{--azul:#2271b1;--osc:#1d2327;--verde:#16a34a;--rojo:#dc2626;--amar:#f59e0b;--mor:#7c3aed;--rosa:#db2777;--fondo:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--fondo);color:var(--osc);line-height:1.5}
+nav{position:sticky;top:0;z-index:10;background:var(--osc);display:flex;flex-wrap:wrap;gap:4px;padding:8px;justify-content:center}
+nav a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:20px;font-size:14px}
+nav a:hover{background:var(--azul)}
+header{background:linear-gradient(135deg,#2271b1,#7c3aed);color:#fff;text-align:center;padding:40px 16px}
+header h1{margin:0 0 8px;font-size:2.1em}
+header p{margin:0;opacity:.9}
+section{max-width:1000px;margin:28px auto;padding:0 16px}
+.tema{background:#fff;border-radius:18px;padding:24px;box-shadow:0 4px 18px #0001;border-top:8px solid var(--c)}
+.tema h2{margin-top:0;color:var(--c)}
+.analogia{background:color-mix(in srgb,var(--c) 10%,#fff);border-left:5px solid var(--c);padding:12px 16px;border-radius:10px;font-size:1.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.card{background:#fafafa;border:2px solid #eee;border-radius:14px;padding:14px;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card .ico{font-size:2em}
+.card b{display:block;margin:4px 0}
+.card small{color:#555}
+.pasos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.paso{background:var(--c);color:#fff;padding:8px 14px;border-radius:30px;font-size:14px}
+.flecha{font-size:20px;color:var(--c)}
+.dibujo{display:flex;justify-content:center;margin:10px 0}
+.tip{background:#fff7e6;border:2px dashed var(--amar);border-radius:12px;padding:10px 14px;margin-top:12px}
+h2.sec{text-align:center;font-size:1.8em}
+.juego{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 18px #0001;margin-bottom:24px}
+.juego h3{margin-top:0}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col h4{margin:0 0 8px;font-size:14px;color:#666}
+.ficha{background:var(--azul);color:#fff;padding:10px;border-radius:10px;margin-bottom:8px;cursor:grab;user-select:none;font-size:14px}
+.ficha.sel{outline:4px solid var(--amar)}
+.ficha.usada{opacity:.3;pointer-events:none}
+.hueco{border:2px dashed #aaa;border-radius:10px;padding:8px;margin-bottom:8px;min-height:58px;font-size:14px;background:#fafafa}
+.hueco .def{display:block;color:#333}
+.hueco .puesta{display:inline-block;margin-top:6px;background:var(--azul);color:#fff;padding:3px 10px;border-radius:8px}
+.hueco.over{background:#e0f2fe}
+.hueco.ok{border-color:var(--verde);background:#dcfce7}
+.hueco.mal{border-color:var(--rojo);background:#fee2e2}
+button{background:var(--azul);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
+button.gris{background:#6b7280}
+button:hover{filter:brightness(1.1)}
+.res{font-weight:bold;margin-top:10px;font-size:1.1em}
+.preg{margin:14px 0;padding:12px;border-radius:12px;background:#f8fafc}
+.preg p{margin:0 0 8px;font-weight:600}
+.op{display:block;width:100%;text-align:left;background:#fff;color:var(--osc);border:2px solid #ddd;margin:4px 0}
+.op.ok{background:#dcfce7;border-color:var(--verde)}
+.op.mal{background:#fee2e2;border-color:var(--rojo)}
+.orden{list-style:none;padding:0}
+.orden li{background:#ede9fe;border:2px solid var(--mor);border-radius:10px;padding:10px;margin:6px 0;cursor:grab;user-select:none}
+.orden li.ok{background:#dcfce7;border-color:var(--verde)}
+.orden li.mal{background:#fee2e2;border-color:var(--rojo)}
+.video{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 18px #0001}
+.marco{aspect-ratio:16/9;background:#111;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#aaa;overflow:hidden}
+.marco iframe,.marco video{width:100%;height:100%;border:0}
+input[type=text]{width:100%;padding:10px;border-radius:10px;border:2px solid #ddd;font-size:15px;margin-top:8px}
+.creador{background:linear-gradient(135deg,#1d2327,#2271b1);color:#fff;border-radius:18px;padding:28px;text-align:center}
+.avatar{font-size:64px;background:#fff2;width:110px;height:110px;line-height:110px;border-radius:50%;margin:0 auto 10px}
+footer{text-align:center;color:#888;padding:20px;font-size:13px}
+
+.hueco .puesta{cursor:pointer}
+.hueco .puesta:after{content:" ✖";font-size:12px;opacity:.8}
+#fichas.over{background:#e0f2fe;border-radius:10px}
+.vtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.vtabs button{background:#e5e7eb;color:var(--osc);margin:0}
+.vtabs button.act{background:var(--vc,#2271b1);color:#fff}
+.player{border-radius:14px;overflow:hidden;background:#111;box-shadow:0 6px 20px #0003}
+.stage{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;transition:background .6s;position:relative}
+.stage .big{font-size:clamp(50px,11vw,110px);animation:pop .7s}
+.stage h3{margin:6px 0;font-size:clamp(18px,3.4vw,32px);animation:sube .7s}
+.stage p{margin:0;max-width:700px;font-size:clamp(14px,2.3vw,21px);animation:sube 1s}
+.stage .num{position:absolute;top:10px;right:14px;font-size:13px;opacity:.8}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes sube{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.barra{height:6px;background:#333}.barra div{height:100%;width:0;background:#f59e0b;transition:width .2s linear}
+.ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;background:#1d2327}
+.ctrl button{margin:0;padding:8px 12px}
+.ctrl label{color:#fff;font-size:14px;margin-left:auto}
+@media(max-width:600px){.match{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+<a href="#t1">🛡️ Seguridad en CMS</a><a href="#t2">💾 Resguardo BD CMS</a><a href="#t3">🎨 Elementor</a><a href="#juegos">🎮 Juegos</a><a href="#video">🎬 Video</a><a href="#creador">👨‍💻 Creador</a>
+</nav>
+<header>
+<h1>📚 WordPress desde cero</h1>
+<p>🛡️ Seguridad en CMS · 💾 Resguardo y restauración de bases de datos de CMS · 🎨 Uso de Elementor en WordPress</p>
+<p style="margin-top:8px">Lee 👀 → Juega 🎮 → Comprueba que aprendiste ✅</p>
+</header>
+
+<!-- ===== TEMA 0: contexto ===== -->
+<section>
+<div class="tema" style="--c:#2271b1">
+<h2>🏠 Antes de empezar: ¿qué es WordPress?</h2>
+<div class="analogia">🏠 <b>Analogía:</b> WordPress es como una <b>casa prefabricada</b>. No construyes desde cero: ya viene con paredes (el núcleo), puedes cambiar la pintura (<b>temas</b>) y agregar electrodomésticos (<b>plugins</b>). Todo lo que guardas adentro (textos, usuarios, ajustes) vive en un <b>armario</b>: la <b>base de datos MySQL</b>.</div>
+<div class="grid">
+<div class="card"><div class="ico">🧱</div><b>Núcleo (Core)</b><small>La estructura de la casa.</small></div>
+<div class="card"><div class="ico">🎨</div><b>Tema</b><small>La pintura y decoración.</small></div>
+<div class="card"><div class="ico">🔌</div><b>Plugin</b><small>Un electrodoméstico extra.</small></div>
+<div class="card"><div class="ico">🗄️</div><b>Base de datos</b><small>El armario donde se guarda todo.</small></div>
+</div>
+</div>
+</section>
+
+<!-- ===== TEMA 1 ===== -->
+<section id="t1">
+<div class="tema" style="--c:#dc2626">
+<h2>🛡️ Tema 1: Seguridad en CMS</h2>
+<div class="analogia">🏰 <b>Analogía:</b> Tu sitio es un <b>castillo</b>. Los atacantes son ladrones que prueban todas las puertas. La seguridad no es una sola puerta blindada, son <b>varias capas</b>: muralla, guardias, candados y cámaras.</div>
+<div class="dibujo">
+<svg width="320" height="170" viewBox="0 0 320 170">
+<circle cx="160" cy="90" r="78" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+<circle cx="160" cy="90" r="55" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+<circle cx="160" cy="90" r="32" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+<text x="160" y="96" text-anchor="middle" font-size="20">🏠</text>
+<text x="160" y="22" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="bold">Firewall / plugin</text>
+<text x="160" y="45" text-anchor="middle" font-size="11" fill="#b45309" font-weight="bold">Contraseñas + 2FA</text>
+<text x="160" y="68" text-anchor="middle" font-size="10" fill="#15803d" font-weight="bold">Actualizado</text>
+<text x="20" y="40" font-size="22">🦹</text><text x="275" y="150" font-size="22">🦹</text>
+</svg>
+</div>
+<h3>🚨 Los peligros más comunes</h3>
+<div class="grid">
+<div class="card"><div class="ico">🔨</div><b>Fuerza bruta</b><small>Un robot prueba miles de contraseñas, como un ladrón probando todas las llaves de un llavero.</small></div>
+<div class="card"><div class="ico">🧟</div><b>Plugins/temas viejos</b><small>Una puerta con el candado oxidado: es la causa nº1 de hackeos.</small></div>
+<div class="card"><div class="ico">💉</div><b>Inyección SQL / XSS</b><small>Meter código malicioso por un formulario, como pasar un veneno escondido en un regalo.</small></div>
+<div class="card"><div class="ico">🏴‍☠️</div><b>Temas "nulled" (pirateados)</b><small>Un regalo gratis... con un caballo de Troya adentro.</small></div>
+</div>
+<h3>✅ Cómo protegerte (checklist)</h3>
+<div class="grid">
+<div class="card"><div class="ico">🔄</div><b>Actualiza todo</b><small>Núcleo, temas y plugins. Es cambiar el candado oxidado.</small></div>
+<div class="card"><div class="ico">🔑</div><b>Contraseña fuerte + 2FA</b><small>2FA = llave + código en el celular, como el banco.</small></div>
+<div class="card"><div class="ico">🙅</div><b>No uses "admin"</b><small>Es el primer usuario que prueban los ladrones.</small></div>
+<div class="card"><div class="ico">🚪</div><b>Limita intentos de login</b><small>3 intentos fallidos y la puerta se bloquea.</small></div>
+<div class="card"><div class="ico">🧱</div><b>Plugin de seguridad</b><small>Wordfence, Solid Security o Sucuri: tu guardia con cámaras.</small></div>
+<div class="card"><div class="ico">🔒</div><b>HTTPS (SSL)</b><small>El candadito del navegador: los datos viajan en un sobre cerrado.</small></div>
+<div class="card"><div class="ico">👥</div><b>Roles mínimos</b><small>No le des la llave maestra (Administrador) a quien solo escribe (Autor/Editor).</small></div>
+<div class="card"><div class="ico">🏷️</div><b>Cambia el prefijo wp_</b><small>Las tablas con nombre raro son más difíciles de adivinar.</small></div>
+</div>
+<div class="tip">💡 <b>Regla de oro:</b> lo que no usas, bórralo. Un plugin desactivado sigue siendo una puerta trasera.</div>
+</div>
+</section>
+
+<!-- ===== TEMA 2 ===== -->
+<section id="t2">
+<div class="tema" style="--c:#16a34a">
+<h2>💾 Tema 2: Resguardo y restauración de bases de datos de CMS</h2>
+<div class="analogia">📸 <b>Analogía:</b> Un <b>backup</b> es como sacar <b>fotos de tu cuarto ordenado</b>. Si un día alguien lo desordena (hackeo, error, actualización fallida), miras la foto y lo dejas igualito. <b>Restaurar</b> = volver a ordenar según la foto.</div>
+<h3>🧩 ¿Qué se respalda?</h3>
+<div class="grid">
+<div class="card"><div class="ico">🗄️</div><b>Base de datos (MySQL)</b><small>Entradas, páginas, usuarios, ajustes. Tablas wp_posts, wp_users, wp_options...</small></div>
+<div class="card"><div class="ico">📁</div><b>Archivos</b><small>Carpeta wp-content (temas, plugins, imágenes) y wp-config.php.</small></div>
+</div>
+<div class="tip">⚠️ Necesitas <b>las dos</b>: la BD sin archivos es un álbum sin fotos; los archivos sin BD son fotos sin álbum.</div>
+<h3>🛠️ 3 formas de hacer backup</h3>
+<div class="grid">
+<div class="card"><div class="ico">🐘</div><b>phpMyAdmin (manual)</b><small>localhost/phpmyadmin → elige la BD → <b>Exportar</b> → formato SQL → descarga un archivo <b>.sql</b>.</small></div>
+<div class="card"><div class="ico">🔌</div><b>Plugin</b><small><b>UpdraftPlus</b>, Duplicator o All-in-One WP Migration. Un clic y hasta programado 📅.</small></div>
+<div class="card"><div class="ico">⌨️</div><b>Consola</b><small><code>mysqldump -u root -p mi_bd &gt; copia.sql</code><br>o con WP-CLI: <code>wp db export</code></small></div>
+</div>
+<h3>🔁 Restaurar paso a paso (phpMyAdmin)</h3>
+<div class="pasos">
+<span class="paso">1️⃣ Abrir phpMyAdmin</span><span class="flecha">➜</span>
+<span class="paso">2️⃣ Elegir/crear la BD</span><span class="flecha">➜</span>
+<span class="paso">3️⃣ Importar</span><span class="flecha">➜</span>
+<span class="paso">4️⃣ Subir el .sql</span><span class="flecha">➜</span>
+<span class="paso">5️⃣ Revisar wp-config.php</span><span class="flecha">➜</span>
+<span class="paso">6️⃣ Probar el sitio ✅</span>
+</div>
+<p>📝 En <b>wp-config.php</b> están los datos de conexión: <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_HOST</code>. Si no coinciden con la BD, sale <i>"Error establishing a database connection"</i>.</p>
+<h3>🥇 Regla 3-2-1</h3>
+<div class="dibujo">
+<svg width="330" height="110" viewBox="0 0 330 110">
+<rect x="5" y="10" width="100" height="90" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+<text x="55" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#16a34a">3</text><text x="55" y="80" text-anchor="middle" font-size="12">copias</text>
+<rect x="115" y="10" width="100" height="90" rx="14" fill="#dbeafe" stroke="#2271b1" stroke-width="3"/>
+<text x="165" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#2271b1">2</text><text x="165" y="80" text-anchor="middle" font-size="12">medios distintos</text>
+<rect x="225" y="10" width="100" height="90" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+<text x="275" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#b45309">1</text><text x="275" y="80" text-anchor="middle" font-size="12">fuera del sitio ☁️</text>
+</svg>
+</div>
+<div class="tip">💡 Un backup que nunca probaste restaurar es como un paracaídas que nunca abriste: no sabes si funciona.</div>
+</div>
+</section>
+
+<!-- ===== TEMA 3 ===== -->
+<section id="t3">
+<div class="tema" style="--c:#db2777">
+<h2>🎨 Tema 3: Uso de Elementor en WordPress</h2>
+<div class="analogia">🧱 <b>Analogía:</b> Elementor es como armar con <b>LEGO</b>. En vez de escribir código, <b>arrastras y sueltas</b> piezas (widgets) dentro de cajas (contenedores) y ves el resultado en vivo.</div>
+<div class="dibujo">
+<svg width="340" height="160" viewBox="0 0 340 160">
+<rect x="5" y="5" width="330" height="150" rx="12" fill="#fff" stroke="#db2777" stroke-width="3"/>
+<rect x="5" y="5" width="80" height="150" rx="12" fill="#fce7f3"/>
+<text x="45" y="28" text-anchor="middle" font-size="11" font-weight="bold" fill="#db2777">Widgets</text>
+<text x="45" y="55" text-anchor="middle" font-size="18">🔤</text><text x="45" y="85" text-anchor="middle" font-size="18">🖼️</text><text x="45" y="115" text-anchor="middle" font-size="18">🔘</text>
+<rect x="100" y="20" width="220" height="55" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5"/>
+<text x="210" y="52" text-anchor="middle" font-size="12" fill="#6b7280">📦 Contenedor 1</text>
+<rect x="100" y="85" width="105" height="55" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5"/>
+<rect x="215" y="85" width="105" height="55" rx="8" fill="#fce7f3" stroke="#db2777"/>
+<text x="268" y="117" text-anchor="middle" font-size="12">🖼️ Imagen</text>
+<path d="M60 85 Q150 150 230 115" stroke="#db2777" stroke-width="2" fill="none" marker-end="url(#f)"/>
+<defs><marker id="f" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#db2777"/></marker></defs>
+</svg>
+</div>
+<h3>🧰 Las piezas</h3>
+<div class="grid">
+<div class="card"><div class="ico">📦</div><b>Contenedor</b><small>La caja que organiza (antes: secciones y columnas). Usa Flexbox.</small></div>
+<div class="card"><div class="ico">🧩</div><b>Widget</b><small>La pieza: título, texto, imagen, botón, video, formulario...</small></div>
+<div class="card"><div class="ico">⚙️</div><b>Panel izquierdo</b><small>3 pestañas: <b>Contenido</b>, <b>Estilo</b> y <b>Avanzado</b>.</small></div>
+<div class="card"><div class="ico">📱</div><b>Modo responsive</b><small>Ver y ajustar en PC 💻, tablet y celular 📱.</small></div>
+<div class="card"><div class="ico">📄</div><b>Plantillas</b><small>Diseños listos para no empezar de cero.</small></div>
+<div class="card"><div class="ico">💎</div><b>Gratis vs Pro</b><small>Pro agrega Theme Builder (header/footer), formularios y más widgets.</small></div>
+</div>
+<h3>🚀 Tu primera página</h3>
+<div class="pasos">
+<span class="paso">1️⃣ Plugins → Añadir → "Elementor" → Instalar y Activar</span><span class="flecha">➜</span>
+<span class="paso">2️⃣ Páginas → Añadir nueva</span><span class="flecha">➜</span>
+<span class="paso">3️⃣ "Editar con Elementor"</span><span class="flecha">➜</span>
+<span class="paso">4️⃣ Arrastrar widgets</span><span class="flecha">➜</span>
+<span class="paso">5️⃣ Ajustar estilo</span><span class="flecha">➜</span>
+<span class="paso">6️⃣ Publicar 🎉</span>
+</div>
+<div class="tip">💡 Tip: con el tema <b>Hello Elementor</b> (un lienzo en blanco) el diseño queda 100% en tus manos.</div>
+</div>
+</section>
+
+<!-- ===== JUEGOS ===== -->
+<section id="juegos">
+<h2 class="sec">🎮 Juegos de autoevaluación</h2>
+
+<div class="juego" id="j1">
+<h3>🧩 Juego 1: Une cada concepto con su significado</h3>
+<p>Arrastra el bloque azul a la definición correcta (o toca uno y luego la definición 📱). ¿Te equivocaste? Toca la respuesta puesta ✖ o arrástrala a otro lugar o de vuelta a la izquierda.</p>
+<div class="match"><div class="col"><h4>CONCEPTOS</h4><div id="fichas"></div></div><div class="col"><h4>DEFINICIONES</h4><div id="huecos"></div></div></div>
+<button onclick="revisarMatch()">✅ Revisar</button><button class="gris" onclick="iniciarMatch()">🔄 Reiniciar</button>
+<div class="res" id="resMatch"></div>
+</div>
+
+<div class="juego" id="j2">
+<h3>❓ Juego 2: Quiz rápido</h3>
+<p>5 preguntas al azar de un banco de 50. Al reiniciar salen otras 🎲 <span id="qinfo" style="color:#666;font-size:14px"></span></p>
+<div id="quiz"></div>
+<button class="gris" onclick="iniciarQuiz()">🔄 Reiniciar (nuevas preguntas)</button>
+<div class="res" id="resQuiz"></div>
+</div>
+
+<div class="juego" id="j3">
+<h3>🔢 Juego 3: Ordena los pasos para restaurar la BD</h3>
+<p>Arrastra los bloques (o usa ⬆️⬇️) hasta dejarlos en orden.</p>
+<ul class="orden" id="orden"></ul>
+<button onclick="revisarOrden()">✅ Revisar</button><button class="gris" onclick="iniciarOrden()">🔄 Reiniciar</button>
+<div class="res" id="resOrden"></div>
+</div>
+</section>
+
+<!-- ===== VIDEO ===== -->
+<section id="video">
+<div class="video">
+<h2>🎬 Videos explicativos</h2>
+<p>Elige un tema y dale ▶️. Activa 🔊 para que te lo explique con voz.</p>
+<div class="vtabs" id="vtabs"></div>
+<div class="player">
+<div class="stage" id="stage"></div>
+<div class="barra"><div id="vbar"></div></div>
+<div class="ctrl">
+<button onclick="vPrev()">⏮️</button><button id="vplay" onclick="vToggle()">▶️ Reproducir</button><button onclick="vNext()">⏭️</button><button class="gris" onclick="vIr(0);vPausa()">🔄</button>
+<label><input type="checkbox" id="voz" checked> 🔊 Voz</label>
+</div>
+</div>
+<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:bold">📺 Poner mi propio video (YouTube o NotebookLM)</summary>
+<div class="marco" id="marco" style="margin-top:10px">📺 Aquí aparecerá tu video</div>
+<input type="text" id="url" placeholder="🔗 Pega aquí un link de YouTube y presiona Enter">
+<button onclick="cargarYT()">▶️ Cargar link</button>
+<button onclick="document.getElementById('archivo').click()">📂 Subir video (NotebookLM)</button>
+<input type="file" id="archivo" accept="video/*" style="display:none">
+<p style="font-size:13px;color:#666">💡 Si YouTube no carga al abrir el archivo con doble clic, usa los enlaces: <a href="https://www.youtube.com/results?search_query=seguridad+wordpress+tutorial+español" target="_blank">Seguridad</a> · <a href="https://www.youtube.com/results?search_query=backup+restaurar+base+de+datos+wordpress+phpmyadmin" target="_blank">Backup BD</a> · <a href="https://www.youtube.com/results?search_query=elementor+tutorial+español+desde+cero" target="_blank">Elementor</a></p>
+</details>
+</div>
+</section>
+
+<!-- ===== CREADOR ===== -->
+<section id="creador">
+<div class="creador">
+<div class="avatar">👨‍💻</div>
+<h2 style="margin:0">Esteban</h2>
+<p>🎓 Carrera: <b>Desarrollo de Software</b><br>📘 Materia: Software Aplicativo<br>🗓️ Diciembre 2026</p>
+<p style="opacity:.85">"Aprendo con analogías, colores y juegos 🎮"</p>
+</div>
+</section>
+<footer>Hecho con HTML + CSS + JavaScript · Se abre local en el navegador, sin servidor 🌐</footer>
+
+<script>
+const mezclar=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+/* ---------- JUEGO 1: unir ---------- */
+const pares=[
+["Fuerza bruta","Probar miles de contraseñas hasta adivinar 🔨"],
+["2FA","Contraseña + código en el celular 📱"],
+["Archivo .sql","Copia exportada de la base de datos 🗄️"],
+["wp-config.php","Guarda los datos de conexión a la BD ⚙️"],
+["UpdraftPlus","Plugin para hacer backups automáticos 🔌"],
+["Widget","Pieza que arrastras en Elementor 🧩"],
+["Contenedor","Caja que organiza los widgets 📦"],
+["HTTPS / SSL","Los datos viajan cifrados 🔒"]];
+let selFicha=null;
+function iniciarMatch(){
+ const F=document.getElementById('fichas'),H=document.getElementById('huecos');F.innerHTML='';H.innerHTML='';selFicha=null;
+ document.getElementById('resMatch').textContent='';
+ F.ondragover=e=>{e.preventDefault();F.classList.add('over')};F.ondragleave=()=>F.classList.remove('over');
+ F.ondrop=e=>{e.preventDefault();F.classList.remove('over');quitar(e.dataTransfer.getData('text'))};
+ mezclar(pares.map((p,i)=>i)).forEach(i=>{const d=document.createElement('div');d.className='ficha';d.textContent=pares[i][0];d.draggable=true;d.dataset.i=i;
+  d.ondragstart=e=>e.dataTransfer.setData('text',i);
+  d.onclick=()=>{document.querySelectorAll('.ficha').forEach(x=>x.classList.remove('sel'));selFicha=d;d.classList.add('sel')};F.appendChild(d)});
+ mezclar(pares.map((p,i)=>i)).forEach(i=>{const h=document.createElement('div');h.className='hueco';h.dataset.i=i;h.innerHTML='<span class="def">'+pares[i][1]+'</span>';
+  h.ondragover=e=>{e.preventDefault();h.classList.add('over')};h.ondragleave=()=>h.classList.remove('over');
+  h.ondrop=e=>{e.preventDefault();h.classList.remove('over');poner(h,e.dataTransfer.getData('text'))};
+  h.onclick=()=>{if(selFicha){poner(h,selFicha.dataset.i);selFicha=null}};H.appendChild(h)});
+}
+// saca una respuesta de su hueco y devuelve el bloque a la izquierda
+function quitar(i){
+ if(i===''||i==null)return;
+ document.querySelectorAll('.hueco').forEach(x=>{if(x.dataset.puesto==i){delete x.dataset.puesto;x.classList.remove('ok','mal');const p=x.querySelector('.puesta');if(p)p.remove()}});
+ const f=document.querySelector('.ficha[data-i="'+i+'"]');if(f)f.classList.remove('usada','sel');
+}
+function poner(h,i){
+ if(i===''||i==null)return;
+ if(h.dataset.puesto!==undefined)quitar(h.dataset.puesto); // lo que había vuelve a la izquierda
+ quitar(i); // si el bloque estaba en otro hueco, se mueve
+ h.dataset.puesto=i;const p=document.createElement('span');p.className='puesta';p.textContent=pares[i][0];p.draggable=true;p.title='Toca para quitar';
+ p.ondragstart=e=>{e.stopPropagation();e.dataTransfer.setData('text',i)};
+ p.onclick=e=>{e.stopPropagation();if(selFicha){poner(h,selFicha.dataset.i);selFicha=null}else quitar(i)};
+ h.appendChild(p);h.classList.remove('ok','mal');
+ const f=document.querySelector('.ficha[data-i="'+i+'"]');f.classList.add('usada');f.classList.remove('sel');
+}
+function revisarMatch(){let ok=0,n=0;document.querySelectorAll('.hueco').forEach(h=>{h.classList.remove('ok','mal');if(h.dataset.puesto===undefined)return;n++;
+ if(h.dataset.puesto==h.dataset.i){h.classList.add('ok');ok++}else h.classList.add('mal')});
+ document.getElementById('resMatch').textContent=`🎯 ${ok}/${pares.length} correctas `+(ok==pares.length?'🏆 ¡Perfecto!':(n>ok?'✖ Toca las rojas para quitarlas y vuelve a intentar':'')+(ok>=5?' 👍 ¡Vas bien!':' 📖'));}
+
+/* ---------- JUEGO 2: quiz (banco de 50, 5 por ronda) ---------- */
+const banco=[
+// 🛡️ Seguridad
+["¿Cuál es la causa más común de hackeos en WordPress?",["Usar Elementor","Plugins y temas desactualizados","Tener muchas páginas","Usar HTTPS"],1],
+["¿Qué nombre de usuario NO deberías usar como administrador?",["esteban_dev","admin","profe2026","sitio1"],1],
+["Un ataque de fuerza bruta consiste en...",["Romper el servidor a golpes","Probar miles de contraseñas","Borrar la base de datos","Cambiar el tema"],1],
+["¿Qué significa 2FA?",["Dos administradores","Autenticación en dos pasos","Dos firewalls activos","Dos backups al día"],1],
+["¿Qué hace el certificado SSL (HTTPS)?",["Acelera las imágenes","Cifra los datos entre navegador y servidor","Hace backups","Crea páginas"],1],
+["¿Cuál es un plugin de seguridad?",["Wordfence","Elementor","Yoast SEO","Contact Form 7"],0],
+["¿Qué pasa con un plugin desactivado que no usas?",["No tiene ningún riesgo","Puede seguir siendo una puerta para atacantes, mejor borrarlo","Se borra solo","Mejora la seguridad"],1],
+["Un tema 'nulled' es...",["Un tema oficial gratuito","Un tema pirateado que puede traer código malicioso","Un tema vacío","Un tema para móviles"],1],
+["¿Para qué sirve limitar los intentos de login?",["Para frenar ataques de fuerza bruta","Para que cargue más rápido","Para hacer backups","Para cambiar el idioma"],0],
+["¿Qué rol le das a alguien que solo escribe artículos?",["Administrador","Autor","Superadmin","Ninguno"],1],
+["La inyección SQL intenta...",["Meter código malicioso para manipular la base de datos","Instalar plugins","Mejorar el SEO","Cambiar colores"],0],
+["¿Por qué cambiar el prefijo de tablas wp_?",["Para que las tablas sean más difíciles de adivinar","Para ahorrar espacio","Porque es obligatorio","Para usar Elementor"],0],
+["Una contraseña fuerte tiene...",["Solo tu nombre","123456","Mayúsculas, minúsculas, números y símbolos","Tu fecha de nacimiento"],2],
+["XSS (Cross-Site Scripting) es...",["Inyectar scripts maliciosos en una página","Un tipo de backup","Un widget de Elementor","Un hosting"],0],
+["¿De dónde es más seguro descargar plugins?",["Cualquier web gratis","El directorio oficial de WordPress.org","Un link de un desconocido","Un foro pirata"],1],
+["El firewall de aplicaciones (WAF) es como...",["Un guardia que revisa quién entra","Un álbum de fotos","Una pieza de LEGO","Un candado roto"],0],
+// 💾 Backup y restauración
+["¿Qué partes debe tener un backup completo de WordPress?",["Solo la base de datos","Solo las imágenes","Base de datos + archivos","Solo el tema"],2],
+["En phpMyAdmin, para sacar una copia de la BD usas...",["Importar","Exportar","Eliminar","Buscar"],1],
+["En phpMyAdmin, para restaurar una copia usas...",["Exportar","Importar","Vaciar","Operaciones"],1],
+["La regla 3-2-1 dice que guardes...",["3 copias, 2 medios distintos, 1 fuera del sitio","3 plugins, 2 temas, 1 usuario","3 contraseñas, 2 correos, 1 celular","3 páginas, 2 menús, 1 footer"],0],
+["¿Qué extensión tiene normalmente un respaldo de base de datos?",[".css",".sql",".jpg",".exe"],1],
+["¿Qué gestor de base de datos usa WordPress?",["MySQL / MariaDB","Excel","MongoDB obligatorio","Access"],0],
+["¿Qué plugin sirve para backups?",["UpdraftPlus","Wordfence","Elementor","Akismet"],0],
+["¿En qué archivo están DB_NAME, DB_USER y DB_PASSWORD?",["functions.php","wp-config.php","index.php","style.css"],1],
+["Si sale 'Error establishing a database connection', revisas...",["functions.php","wp-config.php","style.css","El logo"],1],
+["¿Qué carpeta guarda temas, plugins e imágenes subidas?",["wp-admin","wp-includes","wp-content","wp-login"],2],
+["¿Qué tabla guarda las entradas y páginas?",["wp_users","wp_posts","wp_options","wp_comments"],1],
+["¿Qué tabla guarda los usuarios?",["wp_users","wp_posts","wp_terms","wp_links"],0],
+["¿Qué tabla guarda ajustes como la URL del sitio?",["wp_options","wp_posts","wp_users","wp_meta"],0],
+["Con la consola, ¿qué comando exporta una base MySQL?",["mysqldump","mysqlrestore","wp-backup","sqlcopy"],0],
+["Con WP-CLI, ¿qué comando exporta la base de datos?",["wp db export","wp plugin install","wp theme list","wp user create"],0],
+["¿Por qué hay que probar restaurar un backup?",["Para saber que de verdad funciona","Porque borra el sitio","No hace falta","Para ganar espacio"],0],
+["¿Cuándo es buen momento para hacer un backup?",["Después de que te hackean","Antes de actualizar o hacer cambios grandes","Nunca","Solo una vez en la vida"],1],
+["Guardar la copia solo en el mismo servidor es mala idea porque...",["Si el servidor falla, pierdes sitio y copia","Ocupa poco","Es muy rápido","No es mala idea"],0],
+["Un backup es como...",["Una foto de tu cuarto ordenado para dejarlo igual después","Una pieza de LEGO","Un ladrón","Un candado"],0],
+["¿Qué plugin sirve para migrar o clonar un sitio completo?",["Duplicator","Wordfence","Hello Elementor","Akismet"],0],
+// 🎨 Elementor
+["Elementor es un...",["Plugin de seguridad","Constructor visual de arrastrar y soltar","Gestor de bases de datos","Servidor web"],1],
+["En Elementor, ¿dónde cambias colores y tipografía?",["Pestaña Estilo","Pestaña Contenido","Ajustes de WordPress","phpMyAdmin"],0],
+["¿Qué es un widget en Elementor?",["Una pieza como título, imagen o botón","Una base de datos","Un usuario","Un backup"],0],
+["¿Qué es un contenedor en Elementor?",["Una caja que organiza widgets","Un virus","Un plugin de backup","Una contraseña"],0],
+["¿Qué pestaña tiene márgenes, animaciones y CSS personalizado?",["Contenido","Estilo","Avanzado","Ninguna"],2],
+["¿Qué pestaña cambias para escribir el texto de un título?",["Contenido","Avanzado","Estilo","Publicar"],0],
+["¿Cómo abres el editor de Elementor en una página?",["Botón 'Editar con Elementor'","Desde phpMyAdmin","Borrando la página","Con FTP"],0],
+["¿Para qué sirve el modo responsive?",["Ver y ajustar el diseño en PC, tablet y celular","Hacer backups","Cambiar contraseña","Instalar plugins"],0],
+["¿Qué tema está pensado como lienzo en blanco para Elementor?",["Hello Elementor","Twenty Ten","Helix Ultimate","Astra Pro obligatorio"],0],
+["¿Qué agrega Elementor Pro?",["Theme Builder, formularios y más widgets","Solo cambia el logo","Backups automáticos","Firewall"],0],
+["Las plantillas de Elementor sirven para...",["No empezar desde cero con diseños listos","Borrar páginas","Proteger el login","Exportar la BD"],0],
+["¿Con qué se compara Elementor en la analogía?",["Armar con piezas de LEGO","Un castillo","Una foto","Un armario"],0],
+["¿Dónde instalas Elementor?",["Plugins → Añadir nuevo","Apariencia → Menús","Usuarios → Perfil","Herramientas → Exportar"],0],
+["Después de diseñar en Elementor, para que el público lo vea debes...",["Publicar","Cerrar el navegador","Borrar el caché","Exportar SQL"],0]];
+let pendientes=[],ronda=[],resp={};
+function iniciarQuiz(){
+ if(pendientes.length<5)pendientes=mezclar(banco.map((p,i)=>i)); // cuando se acaban, se vuelve a barajar
+ ronda=pendientes.splice(0,5);resp={};
+ const Q=document.getElementById('quiz');Q.innerHTML='';document.getElementById('resQuiz').textContent='';
+ document.getElementById('qinfo').textContent=`(te quedan ${pendientes.length} preguntas nuevas en el banco)`;
+ ronda.forEach((bi,qi)=>{const p=banco[bi];const d=document.createElement('div');d.className='preg';d.innerHTML='<p>'+(qi+1)+'. '+p[0]+'</p>';
+  mezclar(p[1].map((o,oi)=>oi)).forEach(oi=>{const b=document.createElement('button');b.className='op';b.textContent=p[1][oi];b.dataset.ok=oi==p[2]?1:0;
+   b.onclick=()=>{if(resp[qi]!==undefined)return;resp[qi]=oi==p[2];b.classList.add(oi==p[2]?'ok':'mal');d.querySelector('.op[data-ok="1"]').classList.add('ok');puntaje()};d.appendChild(b)});Q.appendChild(d)});}
+function puntaje(){const n=Object.keys(resp).length,ok=Object.values(resp).filter(x=>x).length;
+ document.getElementById('resQuiz').textContent=`🎯 ${ok}/${n} correctas`+(n==5?(ok==5?' 🏆 ¡Perfecto! Reinicia para 5 nuevas':ok>=3?' 👍 ¡Bien! Reinicia para 5 nuevas':' 📖 Repasa y reinicia para otras 5'):'');}
+
+/* ---------- JUEGO 3: ordenar ---------- */
+const pasos=["Abrir phpMyAdmin 🐘","Elegir o crear la base de datos 🗄️","Ir a la pestaña Importar 📥","Subir el archivo .sql 📄","Revisar datos en wp-config.php ⚙️","Abrir el sitio y comprobar ✅"];
+let arrastrado=null;
+function iniciarOrden(){const U=document.getElementById('orden');U.innerHTML='';document.getElementById('resOrden').textContent='';
+ let m;do{m=mezclar(pasos.map((p,i)=>i))}while(m.every((v,i)=>v==i));
+ m.forEach(i=>{const li=document.createElement('li');li.draggable=true;li.dataset.i=i;
+  li.innerHTML='<span>'+pasos[i]+'</span> <span style="float:right"><a onclick="mover(this,-1)" style="cursor:pointer">⬆️</a> <a onclick="mover(this,1)" style="cursor:pointer">⬇️</a></span>';
+  li.ondragstart=()=>arrastrado=li;
+  li.ondragover=e=>{e.preventDefault();const r=li.getBoundingClientRect();if(arrastrado&&arrastrado!==li)U.insertBefore(arrastrado,e.clientY<r.top+r.height/2?li:li.nextSibling)};
+  U.appendChild(li)});}
+function mover(a,d){const li=a.closest('li'),U=li.parentNode;li.classList.remove('ok','mal');
+ if(d<0&&li.previousElementSibling)U.insertBefore(li,li.previousElementSibling);
+ if(d>0&&li.nextElementSibling)U.insertBefore(li.nextElementSibling,li);}
+function revisarOrden(){let ok=0;[...document.querySelectorAll('#orden li')].forEach((li,pos)=>{li.classList.remove('ok','mal');if(li.dataset.i==pos){li.classList.add('ok');ok++}else li.classList.add('mal')});
+ document.getElementById('resOrden').textContent=`🎯 ${ok}/${pasos.length} en su lugar `+(ok==pasos.length?'🏆 ¡Restauración exitosa!':'🔁 Mueve los rojos y revisa otra vez');}
+
+/* ---------- VIDEOS ANIMADOS ---------- */
+const videos=[
+{t:"🛡️ Seguridad en CMS",c:"#dc2626",esc:[
+["🏰","Tu sitio es un castillo","Tu página de WordPress es como un castillo. Afuera hay ladrones que prueban todas las puertas para entrar."],
+["🔨","Ataque de fuerza bruta","Un robot prueba miles de contraseñas, como un ladrón con un llavero gigante probando llave por llave."],
+["🧟","Plugins y temas viejos","Un plugin sin actualizar es un candado oxidado. Es la causa número uno de hackeos."],
+["🔄","Actualiza todo","Mantén al día el núcleo, los temas y los plugins. Es como cambiar el candado oxidado por uno nuevo."],
+["🔑📱","Contraseña fuerte y 2FA","Usa contraseñas largas y activa la verificación en dos pasos: tu clave más un código en el celular, como en el banco."],
+["🙅","Nunca uses admin","El usuario admin es el primero que prueban los ladrones. Ponle otro nombre a tu administrador."],
+["🧱","Pon un guardia","Instala un plugin de seguridad como Wordfence. Es el guardia con cámaras que vigila tu castillo."],
+["🔒","HTTPS","El candadito del navegador hace que los datos viajen en un sobre cerrado que nadie puede leer."],
+["✅","Resumen","Actualiza, usa contraseñas fuertes con 2FA, limita intentos de login, instala un guardia y borra lo que no usas."]]},
+{t:"💾 Resguardo y restauración BD CMS",c:"#16a34a",esc:[
+["📸","Un backup es una foto","Hacer un backup es como sacarle una foto a tu cuarto ordenado. Si alguien lo desordena, miras la foto y lo dejas igual."],
+["🗄️","La base de datos","WordPress guarda páginas, usuarios y ajustes en una base de datos MySQL. Es el armario de la casa."],
+["📁","Y también los archivos","La carpeta wp-content guarda temas, plugins e imágenes. Un backup completo necesita la base de datos y los archivos."],
+["🐘","Copia con phpMyAdmin","Entra a phpMyAdmin, elige tu base de datos, pulsa Exportar y descarga un archivo punto sql."],
+["🔌","O con un plugin","Plugins como UpdraftPlus hacen copias con un clic, y hasta las programan solas cada día o cada semana."],
+["📥","Restaurar","Para volver atrás: abre phpMyAdmin, elige la base de datos, pulsa Importar y sube tu archivo punto sql."],
+["⚙️","Revisa wp-config.php","Ese archivo tiene el nombre, usuario y clave de la base de datos. Si no coinciden, el sitio no conecta."],
+["3️⃣2️⃣1️⃣","Regla tres, dos, uno","Ten tres copias, en dos lugares distintos, y una fuera del sitio, por ejemplo en la nube."],
+["🪂","Pruébalo","Un backup que nunca probaste es como un paracaídas que nunca abriste. Haz una restauración de prueba."]]},
+{t:"🎨 Elementor",c:"#db2777",esc:[
+["🧱","Armar con LEGO","Elementor es un plugin para diseñar páginas arrastrando y soltando piezas, como armar con LEGO, sin escribir código."],
+["🔌","Instalarlo","Ve a Plugins, Añadir nuevo, busca Elementor, instálalo y actívalo."],
+["📄","Editar una página","Crea una página nueva y pulsa el botón Editar con Elementor. Se abre el editor visual."],
+["📦","Contenedores","Los contenedores son las cajas que organizan tu página en filas y columnas."],
+["🧩","Widgets","Los widgets son las piezas: título, texto, imagen, botón o video. Los arrastras desde el panel izquierdo a un contenedor."],
+["⚙️","Tres pestañas","Cada widget tiene tres pestañas: Contenido para el texto, Estilo para colores y letras, y Avanzado para márgenes y animaciones."],
+["📱","Modo responsive","Revisa cómo se ve en computadora, tablet y celular, y ajusta cada uno."],
+["🚀","Publicar","Cuando te guste, pulsa Publicar y tu página ya está en línea. ¡Listo!"]]}];
+let vAct=0,vEsc=0,vOn=false,vTimer=null,vT0=0,vDur=6500;
+const sint=window.speechSynthesis;
+function vTabs(){const T=document.getElementById('vtabs');T.innerHTML='';videos.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.t;b.style.setProperty('--vc',v.c);if(i==vAct)b.classList.add('act');b.onclick=()=>{vPausa();vAct=i;vEsc=0;vTabs();vPintar()};T.appendChild(b)})}
+function vPintar(){const v=videos[vAct],e=v.esc[vEsc];const S=document.getElementById('stage');
+ S.style.background=`linear-gradient(135deg,${v.c},#1d2327)`;
+ S.innerHTML=`<span class="num">${vEsc+1}/${v.esc.length}</span><div class="big">${e[0]}</div><h3>${e[1]}</h3><p>${e[2]}</p>`;
+ document.getElementById('vbar').style.width=(vEsc/v.esc.length*100)+'%';}
+function vHablar(txt,fin){if(!document.getElementById('voz').checked||!sint){vTimer=setTimeout(fin,vDur);return}
+ sint.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';const vs=sint.getVoices().filter(x=>x.lang.startsWith('es'));if(vs.length)u.voice=vs.find(x=>/MX|US|419|EC/.test(x.lang))||vs[0];
+ u.rate=1;let hecho=false;const sig=()=>{if(hecho)return;hecho=true;clearTimeout(vTimer);vTimer=setTimeout(fin,700)};u.onend=sig;u.onerror=sig;
+ vTimer=setTimeout(sig,20000);sint.speak(u);}
+function vReproducir(){if(!vOn)return;vPintar();const e=videos[vAct].esc[vEsc];
+ vHablar(e[1]+'. '+e[2],()=>{if(!vOn)return;if(vEsc<videos[vAct].esc.length-1){vEsc++;vReproducir()}else{document.getElementById('vbar').style.width='100%';vPausa();}})}
+function vToggle(){vOn?vPausa():(vOn=true,document.getElementById('vplay').textContent='⏸️ Pausa',vReproducir())}
+function vPausa(){vOn=false;clearTimeout(vTimer);if(sint)sint.cancel();document.getElementById('vplay').textContent='▶️ Reproducir'}
+function vIr(n){clearTimeout(vTimer);if(sint)sint.cancel();vEsc=Math.max(0,Math.min(n,videos[vAct].esc.length-1));vOn?vReproducir():vPintar()}
+function vNext(){vIr(vEsc+1)}function vPrev(){vIr(vEsc-1)}
+if(sint)sint.onvoiceschanged=()=>{};
+
+/* ---------- VIDEO PROPIO ---------- */
+function cargarYT(){const u=document.getElementById('url').value.trim();
+ const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+ if(!m){document.getElementById('marco').textContent='⚠️ Ese link no parece de YouTube';return}
+ document.getElementById('marco').innerHTML='<iframe src="https://www.youtube.com/embed/'+m[1]+'" allowfullscreen></iframe>';}
+document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')cargarYT()});
+document.getElementById('archivo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+ document.getElementById('marco').innerHTML='<video controls src="'+URL.createObjectURL(f)+'"></video>'});
+
+iniciarMatch();iniciarQuiz();iniciarOrden();vTabs();vPintar();
+
+</script>
+</body>
+</html>
