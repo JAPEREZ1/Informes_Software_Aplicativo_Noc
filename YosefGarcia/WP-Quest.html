@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WP Quest · Domina WordPress en 3 niveles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f1e; --bg2:#121833; --card:#171f3f; --line:#2a356b;
+  --txt:#e9ecff; --mut:#9aa3d1;
+  --sec:#ff4d6d;   /* nivel 1 seguridad */
+  --bak:#2ee6a6;   /* nivel 2 backup */
+  --ele:#b46cff;   /* nivel 3 elementor */
+  --gold:#ffd84d;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;overflow-x:hidden}
+code,.mono{font-family:'JetBrains Mono',monospace}
+.pixel{font-family:'Press Start 2P',monospace;letter-spacing:.5px}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{padding:80px 0;position:relative}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:50;background:rgba(11,15,30,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hud .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.hud .logo{font-size:11px;color:var(--gold);white-space:nowrap}
+.hud nav{display:flex;gap:6px;flex:1;overflow-x:auto}
+.hud nav a{font-size:13px;text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
+.hud nav a:hover{color:var(--txt);border-color:var(--mut)}
+.xp{display:flex;align-items:center;gap:8px;min-width:190px}
+.xp .bar{flex:1;height:12px;background:#0005;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.xp .fill{height:100%;width:0;background:linear-gradient(90deg,var(--sec),var(--gold),var(--bak),var(--ele));transition:width .6s}
+.xp span{font-size:10px;color:var(--gold)}
+.badges{display:flex;gap:4px;font-size:18px}
+.badges i{font-style:normal;filter:grayscale(1) opacity(.3);transition:.4s}
+.badges i.on{filter:none;transform:scale(1.15)}
+
+/* ---------- HERO ---------- */
+.hero{min-height:92vh;display:flex;align-items:center;text-align:center;overflow:hidden}
+.stars{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(28px,6vw,64px);line-height:1.1;margin:18px 0}
+.hero h1 b{background:linear-gradient(90deg,var(--sec),var(--gold),var(--bak),var(--ele));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:19px;max-width:680px;margin:0 auto}
+.press{display:inline-block;margin-top:34px;padding:16px 26px;font-size:12px;background:var(--gold);color:#111;border-radius:10px;box-shadow:0 6px 0 #b8941b;text-decoration:none;animation:blink 1.4s infinite}
+.press:active{transform:translateY(4px);box-shadow:0 2px 0 #b8941b}
+@keyframes blink{50%{opacity:.6}}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.world{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-decoration:none;transition:.25s}
+.world:hover{transform:translateY(-6px)}
+.world .em{font-size:40px}
+.world h3{font-size:16px;margin:8px 0 4px}
+.world small{color:var(--mut)}
+
+/* ---------- comunes ---------- */
+.lvl-head{display:flex;gap:18px;align-items:center;margin-bottom:30px}
+.lvl-tag{font-size:10px;padding:8px 10px;border-radius:8px;color:#111}
+.lvl-head h2{font-size:clamp(26px,4vw,40px);line-height:1.1}
+.lvl-head p{color:var(--mut)}
+.story{background:linear-gradient(135deg,#ffffff0d,#ffffff03);border:1px dashed var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:30px;font-size:17px}
+.story b{color:var(--gold)}
+h3.sub{font-size:22px;margin:44px 0 14px;display:flex;align-items:center;gap:10px}
+h3.sub .n{font-size:10px;padding:6px 8px;border-radius:6px;background:#fff1;color:var(--mut)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h4{margin-bottom:6px;font-size:17px}
+.card p,.card li{color:var(--mut);font-size:15px}
+.card ul{padding-left:18px}
+.tip{border-left:4px solid var(--gold);background:#ffd84d12;padding:12px 16px;border-radius:8px;margin:16px 0;font-size:15px}
+pre{background:#060915;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#cfe3ff;margin-top:8px}
+pre .c{color:#6c7aa8}
+.btn{padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;color:#111;background:var(--gold);transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--gold);color:#111;padding:12px 20px;border-radius:12px;font-weight:800;z-index:99;transition:.4s;box-shadow:0 10px 30px #0008}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.game{background:#0d1330;border:2px solid var(--line);border-radius:20px;padding:22px;margin-top:10px}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.game-top .pixel{font-size:11px}
+.status{font-size:14px;color:var(--mut)}
+
+/* flip cards */
+.flip{perspective:900px;height:170px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .f{background:var(--card);align-items:center;text-align:center}
+.flip .f .em{font-size:34px}
+.flip .f h4{font-size:15px;margin-top:6px}
+.flip .f small{color:var(--mut);font-size:11px;margin-top:4px}
+.flip .b{background:#1d1530;transform:rotateY(180deg);font-size:13.5px;color:#d9dcff}
+
+/* ---------- juego UNIR ---------- */
+.connect{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16% ;padding:4px}
+.connect svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:flex;flex-direction:column;gap:10px;z-index:1}
+.blk{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;text-align:left;color:var(--txt);transition:.15s;position:relative}
+.blk:hover{border-color:var(--mut)}
+.blk.sel{border-color:var(--gold);box-shadow:0 0 0 3px #ffd84d33}
+.blk.ok{border-color:var(--bak);background:#2ee6a61a;cursor:default}
+.blk.bad{animation:shake .4s;border-color:var(--sec)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.blk .dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.col.L .blk .dot{right:-7px}.col.R .blk .dot{left:-7px}
+.blk.ok .dot{background:var(--bak)}
+
+/* ---------- simulador fuerza bruta ---------- */
+.brute{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+.login{background:#f0f0f1;color:#1d2327;border-radius:12px;padding:20px;font-family:system-ui}
+.login .wpl{text-align:center;font-size:40px;margin-bottom:6px}
+.login label{font-size:12px;display:block;margin-top:8px}
+.login .inp{background:#fff;border:1px solid #8c8f94;border-radius:4px;padding:8px;font-family:'JetBrains Mono';font-size:13px;min-height:34px}
+.login .wpbtn{margin-top:12px;background:#2271b1;color:#fff;padding:8px;border-radius:4px;text-align:center;font-size:13px}
+.login .msg{margin-top:10px;font-size:12px;min-height:18px}
+.toggles label{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14.5px}
+.toggles input{width:18px;height:18px;accent-color:var(--bak)}
+.log{background:#060915;border-radius:10px;height:150px;overflow:auto;font-family:'JetBrains Mono';font-size:12px;padding:10px;color:#8affc1;margin-top:10px}
+.log .r{color:#ff7b93}.log .y{color:var(--gold)}
+
+/* ---------- nivel 2 ---------- */
+.anatomy{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.plus{font-size:40px;color:var(--gold);text-align:center}
+.tables{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tables span{font-family:'JetBrains Mono';font-size:12px;background:#2ee6a61f;color:var(--bak);padding:4px 8px;border-radius:6px;cursor:help}
+.tree{font-family:'JetBrains Mono';font-size:13px;color:#cfe3ff;white-space:pre;line-height:1.6;margin-top:8px}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+.rule .big{font-family:'Press Start 2P';font-size:40px;margin:6px 0 10px}
+.types .blocks{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}
+.types .blocks i{width:26px;height:26px;border-radius:5px;display:inline-block}
+.timeline{display:flex;gap:10px;overflow-x:auto;padding:10px 0;min-height:110px}
+.snap{min-width:120px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:12px;text-align:center;cursor:pointer;transition:.2s}
+.snap:hover{border-color:var(--bak)}
+.snap.bad{border-color:var(--sec);opacity:.7}
+.snap .em{font-size:22px}
+.site{background:#fff;color:#222;border-radius:12px;overflow:hidden;transition:.4s;min-height:220px;position:relative}
+.site .nav{background:#1e293b;color:#fff;padding:10px 14px;font-weight:800;font-size:14px}
+.site .body{padding:16px}
+.site .post{background:#f1f5f9;border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px}
+.site.hacked{background:#120000;color:#ff4d6d;filter:hue-rotate(0)}
+.site.hacked .nav{background:#300}
+.site.hacked .post{background:#2a0000}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+/* ordenar */
+.order{display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.step{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;cursor:grab;user-select:none}
+.step::before{counter-increment:s;content:counter(s);font-family:'Press Start 2P';font-size:10px;background:#fff1;padding:6px 8px;border-radius:6px;color:var(--gold)}
+.step.drag{opacity:.4}
+.step.ok{border-color:var(--bak)}.step.no{border-color:var(--sec)}
+.step .mv{margin-left:auto;display:flex;gap:4px}
+.step .mv button{background:#fff1;color:var(--txt);width:28px;height:28px;border-radius:6px}
+
+/* ---------- nivel 3 ---------- */
+.editor{display:grid;grid-template-columns:240px 1fr;border-radius:14px;overflow:hidden;border:1px solid var(--line);min-height:430px;background:#fff}
+.ed-top{grid-column:1/3;background:#0c0d0e;color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px}
+.ed-top .e{background:#d5156d;color:#fff;font-weight:900;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.ed-top .dev{display:flex;gap:4px;margin-left:auto}
+.ed-top .dev button{background:#2b2c2e;color:#fff;padding:5px 9px;border-radius:6px;font-size:13px}
+.ed-top .dev button.on{background:#d5156d}
+.ed-top .pub{background:#1f9d55;color:#fff;padding:6px 12px;border-radius:6px;font-weight:700}
+.panel{background:#26292c;color:#ddd;padding:12px}
+.panel h5{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#999;margin:4px 0 10px}
+.wlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wg{background:#34383c;color:#eee;border-radius:8px;padding:10px 4px;text-align:center;font-size:12px;cursor:grab;transition:.15s}
+.wg:hover{background:#d5156d}
+.wg b{display:block;font-size:20px;margin-bottom:2px}
+.canvas-wrap{background:#e9ecef;display:flex;justify-content:center;padding:16px;overflow:auto}
+.canvas{background:#fff;width:100%;max-width:100%;transition:max-width .4s;border-radius:6px;min-height:360px;color:#222;padding:12px;display:flex;flex-direction:column;gap:8px}
+.canvas.tablet{max-width:520px}.canvas.mobile{max-width:300px}
+.container{border:2px dashed #93c5fd;border-radius:6px;padding:14px;min-height:120px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:relative;background:linear-gradient(135deg,#eef2ff,#fdf2f8)}
+.container.over{border-color:#d5156d;background:#fdf2f8}
+.container::before{content:'Contenedor';position:absolute;top:-10px;left:8px;background:#93c5fd;color:#0c2a5a;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700}
+.container .empty{color:#94a3b8;font-size:13px;width:100%;text-align:center}
+.canvas.mobile .container,.canvas.tablet .container{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+.canvas.mobile .el,.canvas.tablet .el{flex:none;width:100%}
+.canvas.mobile .el h2{font-size:20px}
+.el{position:relative;flex:1 1 40%;outline:1px solid transparent;border-radius:4px;padding:4px}
+.el:hover{outline-color:#d5156d}
+.el .x{position:absolute;top:-8px;right:-8px;background:#d5156d;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:none}
+.el:hover .x{display:block}
+.el h2{font-size:26px;color:#0f172a;line-height:1.15}
+.el p{font-size:14px;color:#475569}
+.el .ebtn{display:inline-block;background:#d5156d;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px}
+.el .eimg{height:110px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#f472b6);display:grid;place-items:center;color:#fff;font-size:34px}
+.el .estar{color:#f59e0b;font-size:22px}
+.el hr{border:none;border-top:2px solid #e2e8f0;margin:6px 0}
+.el.full{flex-basis:100%}
+.mission{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mission span{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.mission span.done{border-color:var(--bak);color:var(--bak)}
+.hotspots{position:relative}
+.hs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hs .card{cursor:pointer;transition:.2s}
+.hs .card.on{border-color:var(--ele);background:#b46cff1a}
+.hs .card .d{display:none;margin-top:6px}
+.hs .card.on .d{display:block}
+.tabs3{display:flex;gap:6px;margin-bottom:10px}
+.tabs3 button{padding:8px 14px;border-radius:8px;background:#fff1;color:var(--txt);font-weight:600}
+.tabs3 button.on{background:var(--ele);color:#111}
+
+/* ---------- quiz ---------- */
+.quiz{max-width:720px;margin:0 auto}
+.q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.boss{font-size:64px;text-align:center;transition:.3s}
+.hp{height:16px;background:#0006;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:8px 0 22px}
+.hp div{height:100%;background:linear-gradient(90deg,var(--sec),#ff9a3d);width:100%;transition:width .5s}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--txt);border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:9px;font-size:15.5px}
+.opt:hover{border-color:var(--mut)}
+.opt.ok{border-color:var(--bak);background:#2ee6a61f}
+.opt.no{border-color:var(--sec);background:#ff4d6d1f}
+.expl{font-size:14.5px;color:var(--mut);margin:6px 0 14px;min-height:22px}
+
+/* ---------- video ---------- */
+.video{aspect-ratio:16/9;width:100%;border-radius:20px;overflow:hidden;border:2px solid var(--line);background:#000;display:grid;place-items:center}
+.video iframe{width:100%;height:100%;border:0}
+
+/* ---------- créditos ---------- */
+.credits{min-height:100vh;overflow:hidden;text-align:center;background:radial-gradient(ellipse at center,#1a1f45,#05060d)}
+.roll{animation:roll 26s linear infinite;padding-top:20px}
+.credits:hover .roll{animation-play-state:paused}
+@keyframes roll{from{transform:translateY(60vh)}to{transform:translateY(-110%)}}
+.roll .role{color:var(--mut);font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-top:34px}
+.roll .name{font-size:28px;font-weight:800}
+.roll .big{font-size:clamp(34px,6vw,70px);font-weight:800;background:linear-gradient(90deg,var(--sec),var(--gold),var(--bak),var(--ele));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.cert{max-width:720px;margin:40px auto 0;border:3px double var(--gold);border-radius:20px;padding:30px;background:#0b0f1ecc}
+.cert .score{font-family:'Press Start 2P';color:var(--gold);font-size:18px;margin:10px 0}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:98}
+
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
+
+@media (max-width:860px){
+  .worlds,.g3,.g4,.hs,.rule{grid-template-columns:1fr 1fr}
+  .g2,.brute,.anatomy{grid-template-columns:1fr}
+  .plus{display:none}
+  .editor{grid-template-columns:1fr}
+  .ed-top{grid-column:1}
+  .xp{min-width:120px}.badges{display:none}
+  .connect{gap:10%}
+}
+@media (max-width:520px){.worlds,.g3,.g4,.hs,.rule{grid-template-columns:1fr}.hud .logo{display:none}}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- ============ HUD ============ -->
+<header class="hud">
+  <div class="wrap">
+    <div class="logo pixel">WP★QUEST</div>
+    <nav>
+      <a href="#video">🎬 Video</a>
+      <a href="#nivel1">🛡️ Nivel 1</a>
+      <a href="#nivel2">⏳ Nivel 2</a>
+      <a href="#nivel3">🎨 Nivel 3</a>
+      <a href="#jefe">👾 Jefe final</a>
+      <a href="#creditos">⭐ Créditos</a>
+    </nav>
+    <div class="badges" title="Insignias"><i id="b1">🛡️</i><i id="b2">⏳</i><i id="b3">🎨</i><i id="b4">👑</i></div>
+    <div class="xp"><div class="bar"><div class="fill" id="xpfill"></div></div><span class="pixel" id="xptxt">0 XP</span></div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <canvas class="stars" id="stars"></canvas>
+  <div class="wrap">
+    <div class="pixel" style="font-size:12px;color:var(--gold)">— PLAYER 1 READY —</div>
+    <h1>Domina <b>WordPress</b><br>en 3 niveles</h1>
+    <p>Tienes un sitio web. Hay hackers allá afuera, accidentes esperando ocurrir y un cliente que quiere su página "bonita para ayer". Supera los 3 niveles, gana XP y vence al jefe final.</p>
+    <a class="press pixel" href="#video">▶ PRESS START</a>
+    <div class="worlds">
+      <a class="world" href="#nivel1" style="border-top:4px solid var(--sec)"><div class="em">🛡️</div><h3>Nivel 1 · La Fortaleza</h3><small>Seguridad en WordPress</small></a>
+      <a class="world" href="#nivel2" style="border-top:4px solid var(--bak)"><div class="em">⏳</div><h3>Nivel 2 · La Máquina del Tiempo</h3><small>Respaldo y restauración de la BD</small></a>
+      <a class="world" href="#nivel3" style="border-top:4px solid var(--ele)"><div class="em">🎨</div><h3>Nivel 3 · El Taller</h3><small>Diseñar con Elementor</small></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section id="video" style="padding-top:20px">
+  <div class="wrap">
+    <div class="lvl-head"><span class="lvl-tag pixel" style="background:var(--gold)">INTRO</span><div><h2>🎬 La cinemática</h2><p>Mira el video antes de jugar: es el resumen de toda la aventura.</p></div></div>
+    <div class="video" id="videoBox">
+      <video id="vid" controls preload="metadata" style="width:100%;height:100%" src="WP-Quest-video.mp4"></video>
+      <div id="vidHelp" style="text-align:center;color:var(--mut);padding:30px;display:none"><div style="font-size:50px">🎞️</div><p>Coloca <code>WP-Quest-video.mp4</code> en la misma carpeta que este HTML,<br>o <b>arrastra el video aquí</b> para reproducirlo.</p></div>
+    </div>
+    <p style="font-size:13px;color:var(--mut);margin-top:10px">🎙️ Video explicativo generado con NotebookLM a partir del contenido de esta guía.</p>
+  </div>
+</section>
+
+<!-- ============ NIVEL 1 ============ -->
+<section id="nivel1">
+  <div class="wrap">
+    <div class="lvl-head"><span class="lvl-tag pixel" style="background:var(--sec)">NIVEL 1</span><div><h2>🛡️ La Fortaleza: seguridad en WordPress</h2><p>Cómo proteger un sitio hecho con un CMS</p></div></div>
+
+    <div class="story">Piensa en tu sitio como una <b>casa</b>. WordPress es la estructura, cada <b>plugin</b> o <b>tema</b> es una puerta o ventana que agregas, y el <b>panel /wp-admin</b> es la puerta principal. WordPress mueve una gran parte de toda la web, por eso los atacantes usan <b>bots</b> que prueban miles de sitios a la vez buscando la ventana que quedó abierta. No te atacan a ti en persona: atacan al que se descuidó.</div>
+
+    <h3 class="sub"><span class="n">1.1</span> ¿Por dónde entran los atacantes?</h3>
+    <div class="grid g4">
+      <div class="card" style="border-top:3px solid var(--sec)"><h4>🧩 Plugins y temas viejos</h4><p>La puerta más común. Un plugin sin actualizar con una falla conocida es una invitación abierta.</p></div>
+      <div class="card" style="border-top:3px solid var(--sec)"><h4>🔑 Contraseñas débiles</h4><p>Ataques de <b>fuerza bruta</b>: un bot prueba miles de contraseñas en /wp-login.php.</p></div>
+      <div class="card" style="border-top:3px solid var(--sec)"><h4>💉 Inyección SQL / XSS</h4><p>Código malicioso metido en formularios o URLs para leer la BD o ejecutar scripts.</p></div>
+      <div class="card" style="border-top:3px solid var(--sec)"><h4>🏴‍☠️ Plugins "nulled"</h4><p>Plugins de pago "gratis" de sitios piratas. Casi siempre traen puertas traseras (backdoors).</p></div>
+    </div>
+
+    <h3 class="sub"><span class="n">1.2</span> Las 8 defensas (toca cada carta para darle la vuelta)</h3>
+    <div class="grid g4" id="flips"></div>
+
+    <h3 class="sub"><span class="n">1.3</span> Blindando el archivo más importante: <code>wp-config.php</code></h3>
+    <div class="grid g2">
+      <div class="card"><h4>¿Qué es?</h4><p>Es el archivo que guarda el nombre de la base de datos, el usuario y la contraseña de MySQL, y las <b>claves secretas (salts)</b> que cifran las sesiones. Si alguien lo lee, tiene las llaves de la casa.</p>
+        <p style="margin-top:8px">✔ Permisos estrictos (400 o 440)<br>✔ Claves salts únicas (genéralas en api.wordpress.org/secret-key/1.1/salt/)<br>✔ Prefijo de tablas distinto a <code>wp_</code> al instalar</p></div>
+      <div class="card"><h4>Líneas que suman seguridad</h4>
+<pre><span class="c">// Bloquea el editor de archivos del panel</span>
+define('DISALLOW_FILE_EDIT', true);
+
+<span class="c">// Obliga a usar HTTPS en el panel</span>
+define('FORCE_SSL_ADMIN', true);
+
+<span class="c">// Prefijo de tablas personalizado</span>
+$table_prefix = 'mcl_8x_';
+
+<span class="c">// Nunca mostrar errores en producción</span>
+define('WP_DEBUG', false);</pre></div>
+    </div>
+    <div class="tip">💡 <b>Permisos recomendados en el servidor:</b> carpetas <code>755</code>, archivos <code>644</code>, <code>wp-config.php</code> en <code>400</code> o <code>440</code>. Nunca <code>777</code>: eso significa "cualquiera puede escribir aquí".</div>
+
+    <h3 class="sub"><span class="n">1.4</span> 🎮 Simulador: ¡ataque de fuerza bruta!</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--sec)">BOT ATTACK SIMULATOR</span><span class="status">Activa defensas y lanza el ataque. ¿Resiste tu login?</span></div>
+      <div class="brute">
+        <div class="login">
+          <div class="wpl">Ⓦ</div>
+          <label>Nombre de usuario</label><div class="inp" id="bUser">admin</div>
+          <label>Contraseña</label><div class="inp" id="bPass"></div>
+          <div class="wpbtn">Acceder</div>
+          <div class="msg" id="bMsg"></div>
+        </div>
+        <div>
+          <div class="toggles">
+            <label><input type="checkbox" id="dUser"> 👤 No usar el usuario "admin"</label>
+            <label><input type="checkbox" id="dPass"> 🔑 Contraseña fuerte (16+ caracteres)</label>
+            <label><input type="checkbox" id="dLimit"> 🚫 Limitar intentos (bloqueo tras 3 fallos)</label>
+            <label><input type="checkbox" id="d2fa"> 📱 Verificación en 2 pasos (2FA)</label>
+          </div>
+          <button class="btn" id="bRun" style="background:var(--sec);color:#fff">🤖 Lanzar ataque</button>
+          <div class="log" id="bLog"><span class="y">&gt; Esperando ataque…</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub"><span class="n">1.5</span> 🧩 Une los bloques: amenaza ↔ defensa</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--sec)">CONNECT · NIVEL 1</span><span class="status" id="c1s">Toca una amenaza y luego su defensa.</span></div>
+      <div class="connect" id="connect1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NIVEL 2 ============ -->
+<section id="nivel2" style="background:linear-gradient(180deg,transparent,#0f2a2433,transparent)">
+  <div class="wrap">
+    <div class="lvl-head"><span class="lvl-tag pixel" style="background:var(--bak)">NIVEL 2</span><div><h2>⏳ La Máquina del Tiempo</h2><p>Resguardo (backup) y restauración de la base de datos en un CMS</p></div></div>
+
+    <div class="story">Un backup es un <b>punto de guardado</b> como en los videojuegos. Si el jefe te gana (hackeo, actualización que rompe todo, borraste algo sin querer, el servidor murió), vuelves al último punto de guardado en lugar de empezar desde cero. Regla de oro: <b>un backup que nunca probaste restaurar, no es un backup.</b></div>
+
+    <h3 class="sub"><span class="n">2.1</span> ¿De qué está hecho un sitio WordPress?</h3>
+    <div class="anatomy">
+      <div class="card" style="border-top:3px solid var(--bak)"><h4>📁 Archivos</h4><p>El "cuerpo": código, diseño e imágenes.</p>
+<div class="tree">public_html/
+├─ wp-admin/      <span style="color:#6c7aa8">(núcleo)</span>
+├─ wp-includes/   <span style="color:#6c7aa8">(núcleo)</span>
+├─ wp-content/    <span style="color:var(--gold)">← ¡lo tuyo!</span>
+│  ├─ themes/
+│  ├─ plugins/
+│  └─ uploads/    <span style="color:#6c7aa8">(imágenes)</span>
+└─ wp-config.php  <span style="color:var(--gold)">← conexión BD</span></div></div>
+      <div class="plus">+</div>
+      <div class="card" style="border-top:3px solid var(--bak)"><h4>🗄️ Base de datos (MySQL / MariaDB)</h4><p>La "memoria": todo el texto, usuarios y configuraciones. Pasa el mouse por cada tabla:</p>
+        <div class="tables">
+          <span title="Entradas, páginas, menús y revisiones">wp_posts</span>
+          <span title="Datos extra de cada entrada (aquí Elementor guarda el diseño)">wp_postmeta</span>
+          <span title="Usuarios y contraseñas cifradas">wp_users</span>
+          <span title="Roles y datos extra de usuarios">wp_usermeta</span>
+          <span title="Configuración del sitio: URL, tema activo, plugins activos">wp_options</span>
+          <span title="Comentarios">wp_comments</span>
+          <span title="Categorías y etiquetas">wp_terms</span>
+          <span title="Relación entradas ↔ categorías">wp_term_relationships</span>
+        </div>
+        <p style="margin-top:10px">⚠️ Un backup completo necesita <b>las dos partes</b>. Solo archivos = sitio sin contenido. Solo BD = contenido sin imágenes ni diseño.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="n">2.2</span> La regla 3‑2‑1</h3>
+    <div class="rule">
+      <div class="card"><div class="big" style="color:var(--bak)">3</div><h4>copias</h4><p>El original + 2 respaldos.</p></div>
+      <div class="card"><div class="big" style="color:var(--gold)">2</div><h4>medios distintos</h4><p>Ej.: el servidor y Google Drive.</p></div>
+      <div class="card"><div class="big" style="color:var(--ele)">1</div><h4>fuera del servidor</h4><p>Si el hosting cae, tu copia sigue a salvo.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="n">2.3</span> Tipos de backup</h3>
+    <div class="grid g3 types">
+      <div class="card"><h4>🟩 Completo</h4><div class="blocks" id="tFull"></div><p>Copia TODO cada vez. Fácil de restaurar, pero pesado y lento.</p></div>
+      <div class="card"><h4>🟨 Incremental</h4><div class="blocks" id="tInc"></div><p>Solo lo que cambió desde el <b>último backup</b>. Rápido y liviano, pero para restaurar necesitas la cadena completa.</p></div>
+      <div class="card"><h4>🟪 Diferencial</h4><div class="blocks" id="tDif"></div><p>Lo que cambió desde el <b>último completo</b>. Punto medio: restauras con el completo + el último diferencial.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="n">2.4</span> Herramientas: elige tu arma</h3>
+    <div class="tabs3" id="toolTabs">
+      <button class="on" data-t="0">🔌 Plugin</button><button data-t="1">🐬 phpMyAdmin</button><button data-t="2">⌨️ Terminal</button><button data-t="3">🏢 Hosting</button>
+    </div>
+    <div class="card" id="toolBox"></div>
+
+    <h3 class="sub"><span class="n">2.5</span> 🎮 Simulador: viaja en el tiempo</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--bak)">TIME MACHINE</span><span class="status" id="tmStatus">Escribe entradas, haz backups… y luego provoca un desastre.</span></div>
+      <div class="grid g2">
+        <div>
+          <div class="site" id="site"><div class="nav" id="siteNav">🌿 Mi Blog</div><div class="body" id="siteBody"></div></div>
+        </div>
+        <div>
+          <div class="sim-btns">
+            <button class="btn ghost" id="tmPost">✍️ Publicar entrada</button>
+            <button class="btn" id="tmSave" style="background:var(--bak)">💾 Hacer backup</button>
+            <button class="btn" id="tmHack" style="background:var(--sec);color:#fff">💥 Desastre</button>
+          </div>
+          <p style="font-size:14px;color:var(--mut)">Línea de tiempo de backups (haz clic en uno para restaurar):</p>
+          <div class="timeline" id="timeline"><span style="color:var(--mut);font-size:13px">Aún no hay backups… 😬</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub"><span class="n">2.6</span> 🧩 Ordena los bloques: protocolo de restauración</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--bak)">SORT · NIVEL 2</span><span class="status" id="ordStatus">Arrastra (o usa ▲▼) para ordenar los pasos.</span></div>
+      <div class="order" id="order"></div>
+      <div style="margin-top:14px"><button class="btn" id="ordCheck" style="background:var(--bak)">✅ Comprobar orden</button></div>
+    </div>
+    <div class="tip">💡 Si mudas el sitio a otro dominio, las URLs viejas quedan guardadas en la BD. Con WP‑CLI se cambian todas de una vez: <code>wp search-replace 'http://viejo.com' 'https://nuevo.com'</code> (no lo hagas a mano en el .sql: rompe datos serializados).</div>
+  </div>
+</section>
+
+<!-- ============ NIVEL 3 ============ -->
+<section id="nivel3">
+  <div class="wrap">
+    <div class="lvl-head"><span class="lvl-tag pixel" style="background:var(--ele)">NIVEL 3</span><div><h2>🎨 El Taller: diseñar con Elementor</h2><p>Cómo construir páginas visualmente en WordPress</p></div></div>
+
+    <div class="story">Elementor es como jugar con <b>LEGO</b> sobre tu página: arrastras piezas (<b>widgets</b>) dentro de cajas (<b>contenedores</b>) y ves el resultado al instante, sin escribir código. Es un <b>plugin</b> de WordPress: versión gratis en el repositorio oficial y versión <b>Pro</b> con extras como formularios, popups y Theme Builder. Desde 2026, los sitios nuevos usan por defecto el <b>Editor V4 (Atómico)</b>, que agrega <b>clases, variables y componentes</b> reutilizables, al estilo de un diseñador web profesional.</div>
+
+    <h3 class="sub"><span class="n">3.1</span> Empezar en 4 pasos</h3>
+    <div class="grid g4">
+      <div class="card"><h4>1 · Instalar</h4><p>Plugins → Añadir nuevo → buscar "Elementor" → Instalar → Activar.</p></div>
+      <div class="card"><h4>2 · Crear página</h4><p>Páginas → Añadir nueva → botón <b>"Editar con Elementor"</b>.</p></div>
+      <div class="card"><h4>3 · Diseñar</h4><p>Arrastra contenedores y widgets al lienzo. Ajusta en Contenido / Estilo / Avanzado.</p></div>
+      <div class="card"><h4>4 · Publicar</h4><p>Revisa en tablet y móvil, y pulsa <b>Publicar</b>.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="n">3.2</span> Anatomía del editor (toca cada parte)</h3>
+    <div class="hs" id="hs"></div>
+
+    <h3 class="sub"><span class="n">3.3</span> La jerarquía: cajas dentro de cajas</h3>
+    <div class="grid g3">
+      <div class="card" style="border-top:3px solid #93c5fd"><h4>📦 Contenedor</h4><p>La caja que organiza el espacio con Flexbox o Grid: dirección (fila/columna), espacio entre elementos, alineación, fondo.</p></div>
+      <div class="card" style="border-top:3px solid #93c5fd"><h4>📦📦 Contenedor anidado</h4><p>Cajas dentro de cajas para crear columnas. Ej.: un contenedor en fila con 2 contenedores dentro = 2 columnas.</p></div>
+      <div class="card" style="border-top:3px solid var(--ele)"><h4>🧱 Widget</h4><p>La pieza con contenido: Título, Texto, Imagen, Botón, Video, Icono, Formulario…</p></div>
+    </div>
+    <div class="tip">💡 Cada widget tiene 3 pestañas: <b>Contenido</b> (qué dice), <b>Estilo</b> (cómo se ve) y <b>Avanzado</b> (márgenes, animaciones, ocultar en móvil, CSS). Define colores y fuentes en <b>Ajustes del sitio → Globales</b> para cambiar todo el sitio desde un solo lugar.</div>
+
+    <h3 class="sub"><span class="n">3.4</span> 🎮 Mini‑Elementor: construye tu primera sección</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--ele)">BUILD MODE</span><span class="status">Misión: arma una portada (hero). Arrastra o haz clic en los widgets.</span></div>
+      <div class="mission" id="mission"></div>
+      <div class="editor">
+        <div class="ed-top"><span class="e">E</span><span>Editando: Inicio</span>
+          <div class="dev"><button class="on" data-d="">🖥️</button><button data-d="tablet">📱 Tablet</button><button data-d="mobile">📲 Móvil</button></div>
+          <button class="pub" id="pub">Publicar</button></div>
+        <div class="panel"><h5>Elementos</h5><div class="wlist" id="wlist"></div>
+          <p style="font-size:11px;color:#999;margin-top:12px">Tip: pasa el mouse sobre un elemento del lienzo y pulsa ✕ para borrarlo.</p></div>
+        <div class="canvas-wrap"><div class="canvas" id="canvas"><div class="container" id="cont"><div class="empty">Arrastra aquí un widget ↓</div></div></div></div>
+      </div>
+    </div>
+
+    <h3 class="sub"><span class="n">3.5</span> 🧩 Une los bloques: widget ↔ para qué sirve</h3>
+    <div class="game">
+      <div class="game-top"><span class="pixel" style="color:var(--ele)">CONNECT · NIVEL 3</span><span class="status" id="c3s">Toca un concepto y luego su descripción.</span></div>
+      <div class="connect" id="connect3"></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:30px">
+      <div class="card"><h4>✅ Buenas prácticas</h4><ul><li>Usa colores y fuentes globales.</li><li>Guarda secciones como <b>plantillas</b> para reutilizarlas.</li><li>Revisa siempre la vista móvil.</li><li>Optimiza imágenes (WebP) para que cargue rápido.</li></ul></div>
+      <div class="card"><h4>⚠️ Errores comunes</h4><ul><li>Instalar 5 addons de Elementor "por si acaso" (lento e inseguro: ¡Nivel 1!).</li><li>Anidar contenedores sin necesidad.</li><li>Actualizar Elementor sin backup (¡Nivel 2!).</li><li>Diseñar solo para escritorio.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JEFE FINAL ============ -->
+<section id="jefe" style="background:linear-gradient(180deg,transparent,#2a0d1a55,transparent)">
+  <div class="wrap">
+    <div class="lvl-head" style="justify-content:center;text-align:center"><div><span class="lvl-tag pixel" style="background:var(--gold)">BOSS</span><h2 style="margin-top:14px">👾 Jefe final: El Hacker del Caos</h2><p>Cada respuesta correcta le quita vida. ¡Derrótalo!</p></div></div>
+    <div class="quiz game">
+      <div class="boss" id="boss">👾</div>
+      <div class="hp"><div id="hp"></div></div>
+      <div class="q-head"><span class="pixel" style="font-size:10px;color:var(--gold)" id="qn">PREGUNTA 1/10</span><span class="status" id="qscore">Aciertos: 0</span></div>
+      <h3 id="qtext" style="margin-bottom:14px;font-size:20px"></h3>
+      <div id="qopts"></div>
+      <div class="expl" id="qexpl"></div>
+      <button class="btn" id="qnext" style="display:none">Siguiente ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CRÉDITOS ============ -->
+<section class="credits" id="creditos">
+  <div class="wrap roll">
+    <div class="pixel" style="color:var(--gold);font-size:12px">— GAME COMPLETE —</div>
+    <div class="role">Presentado por</div>
+    <div class="big">Yosef Garcia</div>
+    <div class="role">Carrera</div><div class="name">Desarrollo de Software</div>
+    <div class="role">Institución</div><div class="name">Instituto Tecnológico Sudamericano</div>
+    <div class="role">Ciudad</div><div class="name">Cuenca, Ecuador 🇪🇨</div>
+    <div class="role">Nivel 1 · Seguridad</div><div class="name">La Fortaleza 🛡️</div>
+    <div class="role">Nivel 2 · Respaldo y restauración</div><div class="name">La Máquina del Tiempo ⏳</div>
+    <div class="role">Nivel 3 · Elementor</div><div class="name">El Taller 🎨</div>
+    <div class="role">Jefe final</div><div class="name">El Hacker del Caos 👾 (derrotado)</div>
+    <div class="cert">
+      <div class="pixel" style="font-size:12px;color:var(--mut)">CERTIFICADO DE AVENTURA</div>
+      <div class="score" id="final">0 XP</div>
+      <p id="rank" style="color:var(--mut)">Juega los niveles para subir tu rango.</p>
+    </div>
+    <div class="role" style="margin-top:50px">Gracias por jugar</div>
+    <div class="name">¡Nos vemos en el próximo nivel! 🎮</div>
+  </div>
+</section>
+
+<footer>WP Quest · Proyecto educativo de Yosef Garcia · 2026</footer>
+
+<script>
+/* ================= XP / INSIGNIAS ================= */
+const MAX_XP=1000; let xp=0; const done=new Set();
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+function addXP(key,n,msg){
+  if(done.has(key))return; done.add(key); xp=Math.min(MAX_XP,xp+n);
+  document.getElementById('xpfill').style.width=(xp/MAX_XP*100)+'%';
+  document.getElementById('xptxt').textContent=xp+' XP';
+  document.getElementById('final').textContent=xp+' / '+MAX_XP+' XP';
+  const r=xp>=900?'👑 Leyenda de WordPress':xp>=600?'🧙 Mago del CMS':xp>=300?'⚔️ Aprendiz valiente':'🐣 Novato';
+  document.getElementById('rank').textContent='Rango obtenido: '+r;
+  toast('+'+n+' XP · '+msg);
+  const L1=['brute','c1'].every(k=>done.has(k)), L2=['tm','ord'].every(k=>done.has(k)), L3=['build','c3'].every(k=>done.has(k));
+  if(L1&&!done.has('B1')){done.add('B1');badge('b1','🛡️ ¡Insignia de la Fortaleza!')}
+  if(L2&&!done.has('B2')){done.add('B2');badge('b2','⏳ ¡Insignia del Tiempo!')}
+  if(L3&&!done.has('B3')){done.add('B3');badge('b3','🎨 ¡Insignia del Taller!')}
+}
+function badge(id,t){document.getElementById(id).classList.add('on');setTimeout(()=>toast(t),1200);confetti(80)}
+
+/* ================= VIDEO ================= */
+(()=>{const v=document.getElementById('vid'),h=document.getElementById('vidHelp'),box=document.getElementById('videoBox');
+const showV=()=>{v.style.display='block';h.style.display='none'};
+const showHelp=()=>{v.style.display='none';h.style.display='block'};
+v.addEventListener('error',showHelp);
+if(v.error)showHelp();
+box.addEventListener('dragover',e=>{e.preventDefault();box.style.borderColor='var(--gold)'});
+box.addEventListener('dragleave',()=>box.style.borderColor='');
+box.addEventListener('drop',e=>{e.preventDefault();box.style.borderColor='';const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video')){v.src=URL.createObjectURL(f);showV();v.play()}});})();
+
+/* ================= ESTRELLAS ================= */
+(()=>{const c=document.getElementById('stars'),x=c.getContext('2d');let s=[];
+function rs(){c.width=c.offsetWidth;c.height=c.offsetHeight;s=Array.from({length:140},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6,v:.2+Math.random()*.6}))}
+rs();addEventListener('resize',rs);
+(function f(){x.clearRect(0,0,c.width,c.height);s.forEach(p=>{p.y+=p.v;if(p.y>c.height)p.y=0;x.fillStyle='rgba(255,255,255,'+(.3+p.r/2)+')';x.fillRect(p.x,p.y,p.r*2,p.r*2)});requestAnimationFrame(f)})()})();
+
+/* ================= CONFETTI ================= */
+const cf=document.getElementById('confetti'),cx=cf.getContext('2d');let parts=[];
+function confetti(n){cf.width=innerWidth;cf.height=innerHeight;const col=['#ff4d6d','#ffd84d','#2ee6a6','#b46cff','#4dc3ff'];
+for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:col[i%5],s:4+Math.random()*6,l:120});
+if(!cf._run){cf._run=1;(function a(){cx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});parts=parts.filter(p=>p.l>0);if(parts.length)requestAnimationFrame(a);else{cf._run=0;cx.clearRect(0,0,cf.width,cf.height)}})()}}
+
+/* ================= NIVEL 1: FLIP CARDS ================= */
+const flips=[
+ ['🔄','Actualiza todo','Núcleo, temas y plugins','La mayoría de los hackeos usan fallas ya corregidas. Activa actualizaciones automáticas de seguridad y borra lo que no usas.'],
+ ['🔑','Contraseñas + 2FA','Doble candado','Contraseñas largas y únicas (gestor de contraseñas) + un segundo factor con app tipo Google Authenticator.'],
+ ['🚫','Limita los intentos','Contra fuerza bruta','Bloquea la IP tras varios fallos en el login. Plugins: Limit Login Attempts Reloaded, Wordfence.'],
+ ['👤','Adiós "admin"','Mínimo privilegio','No uses "admin" como usuario. Da a cada persona solo el rol que necesita (Editor, Autor…), no Administrador.'],
+ ['🔒','HTTPS / SSL','Candado en el navegador','Cifra lo que viaja entre el visitante y el servidor. Muchos hostings lo dan gratis con Let\'s Encrypt.'],
+ ['🧱','Firewall (WAF)','Portero en la entrada','Filtra tráfico malicioso antes de que llegue a WordPress: Wordfence, Sucuri o Cloudflare.'],
+ ['🧹','Solo plugins confiables','Menos es más','Descarga desde wordpress.org o del autor oficial. Revisa actualizaciones recientes y reseñas. Nunca "nulled".'],
+ ['💾','Backups','El plan B','Si todo falla, vuelves atrás. ¡Es todo el Nivel 2!']
+];
+document.getElementById('flips').innerHTML=flips.map(f=>`<div class="flip"><div class="in"><div class="f"><div class="em">${f[0]}</div><h4>${f[1]}</h4><small>${f[2]}</small></div><div class="b">${f[3]}</div></div></div>`).join('');
+let flipped=new Set();
+document.querySelectorAll('.flip').forEach((e,i)=>e.onclick=()=>{e.classList.toggle('on');flipped.add(i);if(flipped.size===8)addXP('flip',60,'¡Leíste las 8 defensas!')});
+
+/* ================= NIVEL 1: FUERZA BRUTA ================= */
+(()=>{const log=document.getElementById('bLog'),pass=document.getElementById('bPass'),msg=document.getElementById('bMsg'),run=document.getElementById('bRun');
+const dict=['123456','password','admin123','qwerty','cuenca2026','iloveyou','welcome1','letmein','wordpress','dragon','monkey','111111'];
+const L=(t,c='')=>{log.innerHTML+=`<div class="${c}">${t}</div>`;log.scrollTop=1e9};
+run.onclick=async()=>{
+ run.disabled=true;log.innerHTML='';msg.textContent='';
+ const u=dUser.checked,p=dPass.checked,l=dLimit.checked,f=d2fa.checked;
+ document.getElementById('bUser').textContent=u?'yosef_mcl':'admin';
+ L('> 🤖 Bot iniciado contra /wp-login.php','y');
+ if(u){L('> Probando usuario "admin"... ❌ no existe');L('> Usuario desconocido: el bot tiene que adivinar usuario Y contraseña');}
+ const weak=!p, guessIndex=4;
+ for(let i=0;i<dict.length;i++){
+   await new Promise(r=>setTimeout(r,260));
+   pass.textContent='•'.repeat(dict[i].length);
+   if(l&&i>=3){L('> 🚫 IP 45.33.xx.xx BLOQUEADA tras 3 intentos fallidos','r');msg.style.color='#00a32a';msg.textContent='🛡️ Ataque detenido por el límite de intentos.';return end(true)}
+   if(!u&&weak&&i===guessIndex){
+     L(`> intento ${i+1}: "${dict[i]}" ✅ ¡CORRECTA!`,'r');
+     if(f){L('> Pide código 2FA... el bot no tiene tu celular 📱','y');msg.style.color='#00a32a';msg.textContent='🛡️ Contraseña adivinada… ¡pero el 2FA salvó el día!';return end(true)}
+     msg.style.color='#d63638';msg.textContent='💀 ¡Hackeado! El bot entró al panel.';return end(false)}
+   L(`> intento ${i+1}: "${dict[i]}" ❌`);
+ }
+ L('> Diccionario agotado. El bot se rinde 😤','y');msg.style.color='#00a32a';msg.textContent='🛡️ El bot no pudo entrar.';end(true);
+};
+function end(win){run.disabled=false;if(win&&dUser.checked+dPass.checked+dLimit.checked+d2fa.checked>=3)addXP('brute',90,'¡Login blindado!');else if(win)toast('Resististe… activa más defensas para ganar XP');}
+})();
+
+/* ================= JUEGO UNIR (genérico) ================= */
+function connectGame(id,statusId,pairs,key,xpn,col){
+ const root=document.getElementById(id),st=document.getElementById(statusId);
+ const L=pairs.map((p,i)=>({t:p[0],i})), R=pairs.map((p,i)=>({t:p[1],i})).sort(()=>Math.random()-.5);
+ root.innerHTML=`<svg></svg><div class="col L">${L.map(x=>`<button class="blk" data-i="${x.i}">${x.t}<span class="dot"></span></button>`).join('')}</div><div class="col R">${R.map(x=>`<button class="blk" data-i="${x.i}">${x.t}<span class="dot"></span></button>`).join('')}</div>`;
+ const svg=root.querySelector('svg');let sel=null,ok=[],fails=0;
+ function draw(){const b=root.getBoundingClientRect();svg.innerHTML=ok.map(i=>{
+   const a=root.querySelector(`.L [data-i="${i}"]`).getBoundingClientRect(),c=root.querySelector(`.R [data-i="${i}"]`).getBoundingClientRect();
+   const x1=a.right-b.left,y1=a.top+a.height/2-b.top,x2=c.left-b.left,y2=c.top+c.height/2-b.top,m=(x1+x2)/2;
+   return `<path d="M${x1} ${y1} C${m} ${y1},${m} ${y2},${x2} ${y2}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"><animate attributeName="stroke-dasharray" from="0,600" to="600,0" dur=".5s" fill="freeze"/></path>`}).join('')}
+ addEventListener('resize',draw);
+ root.querySelectorAll('.L .blk').forEach(e=>e.onclick=()=>{if(e.classList.contains('ok'))return;root.querySelectorAll('.L .blk').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');sel=e});
+ root.querySelectorAll('.R .blk').forEach(e=>e.onclick=()=>{
+   if(!sel||e.classList.contains('ok')){if(!sel)st.textContent='Primero elige un bloque de la izquierda 👈';return}
+   if(sel.dataset.i===e.dataset.i){sel.classList.remove('sel');sel.classList.add('ok');e.classList.add('ok');ok.push(+e.dataset.i);sel=null;draw();
+     st.textContent=`¡Bien! ${ok.length}/${pairs.length} conectados`;
+     if(ok.length===pairs.length){st.textContent=`🏆 ¡Completado con ${fails} error(es)!`;addXP(key,xpn,'¡Bloques unidos!');confetti(60)}}
+   else{fails++;e.classList.add('bad');sel.classList.add('bad');const s=sel;setTimeout(()=>{e.classList.remove('bad');s.classList.remove('bad')},400);st.textContent='❌ Esa no es. ¡Intenta otra!'}
+ });
+}
+connectGame('connect1','c1s',[
+ ['🤖 Bot probando miles de contraseñas','🚫 Limitar intentos de login + 2FA'],
+ ['🧩 Plugin con una falla conocida','🔄 Actualizar o eliminar el plugin'],
+ ['💉 Inyección SQL desde un formulario','🧱 Firewall (WAF) y validar/sanitizar datos'],
+ ['📂 Archivos con permisos 777','🔐 Carpetas 755, archivos 644'],
+ ['👤 Usuario llamado "admin"','✏️ Usuario único y rol mínimo necesario'],
+ ['📝 Hacker edita el tema desde el panel','⚙️ DISALLOW_FILE_EDIT en wp-config.php'],
+ ['🕵️ Datos viajando sin cifrar','🔒 Certificado SSL (HTTPS)']
+],'c1',120,'#ff4d6d');
+
+/* ================= NIVEL 2: TIPOS ================= */
+(()=>{const mk=(el,arr)=>document.getElementById(el).innerHTML=arr.map(c=>`<i style="background:${c}"></i>`).join('');
+const G='#2ee6a6',Y='#ffd84d',P='#b46cff',D='#ffffff22';
+mk('tFull',[G,G,G,G,G,G]);mk('tInc',[G,G,G,G,Y,D,D,Y]);mk('tDif',[G,G,G,G,P,P,P])})();
+
+/* ================= NIVEL 2: HERRAMIENTAS ================= */
+const tools=[
+ `<h4>🔌 Con un plugin (lo más fácil)</h4><p><b>UpdraftPlus</b>, <b>All‑in‑One WP Migration</b>, <b>Duplicator</b> o <b>BlogVault</b>. Con UpdraftPlus: Ajustes → UpdraftPlus Backups → <b>Respaldar ahora</b>. Lo ideal: programar backups automáticos (diarios o semanales) y enviarlos a Google Drive o Dropbox (¡regla 3‑2‑1!). Para restaurar: botón <b>Restaurar</b> en el backup que quieras.</p>`,
+ `<h4>🐬 Con phpMyAdmin (manual, solo la BD)</h4><p><b>Respaldo:</b> entra a phpMyAdmin → elige la base de datos → pestaña <b>Exportar</b> → método rápido, formato <b>SQL</b> → Continuar. Se descarga un archivo <code>.sql</code>.<br><b>Restaurar:</b> elige la base → pestaña <b>Importar</b> → sube el <code>.sql</code> → Continuar. Si el archivo es muy grande, comprímelo en .zip/.gz o usa la terminal.</p>`,
+ `<h4>⌨️ Desde la terminal (rápido y automatizable)</h4>
+<pre><span class="c"># ---- Con MySQL / MariaDB ----</span>
+mysqldump -u usuario -p nombre_bd > respaldo_2026-12-09.sql   <span class="c"># respaldo</span>
+mysql -u usuario -p nombre_bd < respaldo_2026-12-09.sql        <span class="c"># restaurar</span>
+
+<span class="c"># ---- Con WP-CLI (dentro de la carpeta de WordPress) ----</span>
+wp db export respaldo.sql      <span class="c"># respaldo de la BD</span>
+wp db import respaldo.sql      <span class="c"># restaurar</span>
+
+<span class="c"># ---- Archivos ----</span>
+tar -czf archivos.tar.gz wp-content wp-config.php</pre><p style="margin-top:8px">Con <b>cron</b> puedes programar estos comandos para que se ejecuten solos cada noche.</p>`,
+ `<h4>🏢 Desde el hosting</h4><p>Paneles como <b>cPanel</b> (Copias de seguridad / JetBackup) o Plesk hacen copias automáticas del servidor y permiten restaurar archivos o la BD con un clic. Son útiles, pero <b>no confíes solo en ellas</b>: si el hosting falla, también falla tu copia. Guarda siempre una copia fuera.</p>`
+];
+document.querySelectorAll('#toolTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#toolTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('toolBox').innerHTML=tools[b.dataset.t]});
+document.getElementById('toolBox').innerHTML=tools[0];
+
+/* ================= NIVEL 2: MÁQUINA DEL TIEMPO ================= */
+(()=>{let posts=['👋 Bienvenidos a mi blog'],hacked=false,snaps=[],restored=false;
+const ideas=['🌄 Fotos del Cajas','☕ Mejor café de Cuenca','💻 Mi primer plugin','🎓 Tips para titulación','🍲 Receta de locro','🚲 Ruta en bici al Barranco'];
+const body=document.getElementById('siteBody'),site=document.getElementById('site'),nav=document.getElementById('siteNav'),tl=document.getElementById('timeline'),st=document.getElementById('tmStatus');
+function render(){if(hacked){site.classList.add('hacked');nav.textContent='☠️ HACKED BY CAOS';body.innerHTML='<div class="post">💀 Tu base de datos fue borrada</div><div class="post">🦠 Malware instalado</div>';return}
+site.classList.remove('hacked');nav.textContent='🌿 Mi Blog';body.innerHTML=posts.map(p=>`<div class="post">${p}</div>`).join('')}
+function rtl(){tl.innerHTML=snaps.length?snaps.map((s,i)=>`<div class="snap" data-i="${i}"><div class="em">💾</div><b>Backup #${i+1}</b><br>${s.time}<br>${s.posts.length} entradas</div>`).join(''):'<span style="color:var(--mut);font-size:13px">Aún no hay backups… 😬</span>';
+ tl.querySelectorAll('.snap').forEach(e=>e.onclick=()=>{const s=snaps[e.dataset.i];
+  if(!hacked){st.textContent='El sitio está bien. Provoca un desastre primero 😈';return}
+  st.textContent='⏳ Restaurando archivos… importando base de datos…';
+  setTimeout(()=>{posts=[...s.posts];hacked=false;render();
+   const lost=s.lostCount();st.textContent=lost?`✅ Restaurado al Backup #${+e.dataset.i+1}. Perdiste ${lost} entrada(s) publicadas después de ese backup → ¡haz backups seguido!`:'✅ ¡Restaurado sin perder nada! Backup reciente = cero pérdidas.';
+   addXP('tm',90,'¡Viajaste en el tiempo!')},1100)})}
+let lastLive=[];
+document.getElementById('tmPost').onclick=()=>{if(hacked){st.textContent='No puedes publicar: ¡el sitio está hackeado!';return}posts.push(ideas[(posts.length-1)%ideas.length]);render();st.textContent='Entrada publicada. ¿Hiciste backup? 👀'};
+document.getElementById('tmSave').onclick=()=>{if(hacked){st.textContent='⚠️ ¡No hagas backup de un sitio hackeado! Guardarías el malware.';return}
+ const d=new Date();const snap={posts:[...posts],time:d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};snap.lostCount=()=>Math.max(0,lastLive.length-snap.posts.length);snaps.push(snap);rtl();st.textContent='💾 Backup guardado (archivos + BD).'};
+document.getElementById('tmHack').onclick=()=>{if(hacked)return;lastLive=[...posts];hacked=true;render();
+ st.textContent=snaps.length?'💥 ¡Desastre! Elige un backup de la línea de tiempo para restaurar.':'💥 ¡Desastre! Y no tienes ningún backup… 😱';
+ if(!snaps.length){setTimeout(()=>{hacked=false;posts=['👋 Bienvenidos a mi blog'];render();st.textContent='🔁 Sin backup perdiste TODO. Empezaste de cero. Esta vez haz backup antes 😉'},2600)}};
+render();})();
+
+/* ================= NIVEL 2: ORDENAR ================= */
+(()=>{const correct=[
+ '🚧 Poner el sitio en modo mantenimiento',
+ '🔍 Identificar el problema y elegir un backup sano (anterior al incidente)',
+ '📦 Guardar una copia del estado actual (aunque esté roto)',
+ '📁 Restaurar los archivos (wp-content y wp-config.php)',
+ '🗄️ Importar la base de datos (.sql)',
+ '🔑 Cambiar contraseñas y actualizar plugins si fue un hackeo',
+ '🧪 Limpiar caché, probar el sitio y quitar el mantenimiento'];
+const box=document.getElementById('order'),st=document.getElementById('ordStatus');
+let items=correct.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);
+function render(){box.innerHTML=items.map((x,k)=>`<div class="step" draggable="true" data-k="${k}">${x.t}<span class="mv"><button data-u="${k}">▲</button><button data-d="${k}">▼</button></span></div>`).join('');
+ box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>mv(+b.dataset.u,-1));box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mv(+b.dataset.d,1));
+ let from;box.querySelectorAll('.step').forEach(s=>{s.ondragstart=()=>{from=+s.dataset.k;s.classList.add('drag')};s.ondragend=()=>s.classList.remove('drag');s.ondragover=e=>e.preventDefault();s.ondrop=()=>{const to=+s.dataset.k;const [m]=items.splice(from,1);items.splice(to,0,m);render()}})}
+function mv(k,d){const j=k+d;if(j<0||j>=items.length)return;[items[k],items[j]]=[items[j],items[k]];render()}
+document.getElementById('ordCheck').onclick=()=>{let good=0;box.querySelectorAll('.step').forEach((s,k)=>{const ok=items[k].i===k;s.classList.add(ok?'ok':'no');if(ok)good++});
+ if(good===correct.length){st.textContent='🏆 ¡Protocolo perfecto!';addXP('ord',110,'¡Restauración en orden!');confetti(60)}else st.textContent=`${good}/${correct.length} en su lugar. Los rojos están mal ubicados, ¡sigue!`;
+ setTimeout(()=>box.querySelectorAll('.step').forEach(s=>s.classList.remove('ok','no')),1800)};
+render()})();
+
+/* ================= NIVEL 3: HOTSPOTS ================= */
+const hs=[['🧱','Panel de elementos','A la izquierda: todos los widgets para arrastrar y, al seleccionar uno, sus pestañas Contenido / Estilo / Avanzado.'],
+['🖼️','Lienzo','La vista en vivo de tu página. Lo que ves es lo que se publica (WYSIWYG).'],
+['🧭','Navegador / Estructura','Muestra el árbol de contenedores y widgets. Ideal para seleccionar piezas escondidas.'],
+['📱','Modo responsive','Cambia entre escritorio, tablet y móvil para ajustar tamaños en cada pantalla.'],
+['🕘','Historial','Deshacer (Ctrl+Z) y ver revisiones anteriores de la página.'],
+['🌍','Ajustes del sitio','Colores y tipografías globales, logo, diseño general. Cambias una vez, se aplica en todo.'],
+['📚','Plantillas / Biblioteca','Diseños prediseñados y tus propias secciones guardadas para reutilizar.'],
+['🚀','Publicar','Guarda y hace visible la página. También puedes guardar como borrador.']];
+document.getElementById('hs').innerHTML=hs.map(h=>`<div class="card"><h4>${h[0]} ${h[1]}</h4><p class="d">${h[2]}</p></div>`).join('');
+let hseen=new Set();document.querySelectorAll('#hs .card').forEach((c,i)=>c.onclick=()=>{c.classList.toggle('on');hseen.add(i);if(hseen.size===8)addXP('hs',50,'¡Conoces el editor!')});
+
+/* ================= NIVEL 3: MINI ELEMENTOR ================= */
+(()=>{const W={
+ title:{i:'H',n:'Título',h:'<h2>Mi Cuenca Limpia 🌿</h2>',full:1},
+ text:{i:'¶',n:'Texto',h:'<p>Reporta basura en tu barrio y ayúdanos a mantener la ciudad limpia.</p>',full:1},
+ button:{i:'▭',n:'Botón',h:'<span class="ebtn">Reportar ahora →</span>'},
+ image:{i:'🖼',n:'Imagen',h:'<div class="eimg">🏞️</div>'},
+ stars:{i:'★',n:'Valoración',h:'<div class="estar">★★★★★</div>'},
+ divider:{i:'—',n:'Separador',h:'<hr>',full:1}};
+const need=['title','text','button','image'];
+const wl=document.getElementById('wlist'),cont=document.getElementById('cont'),mis=document.getElementById('mission'),canvas=document.getElementById('canvas');
+let placed=[];
+wl.innerHTML=Object.entries(W).map(([k,w])=>`<div class="wg" draggable="true" data-w="${k}"><b>${w.i}</b>${w.n}</div>`).join('');
+function rm(){mis.innerHTML=need.map(k=>`<span class="${placed.includes(k)?'done':''}">${placed.includes(k)?'✅':'⬜'} ${W[k].n}</span>`).join('')+`<span class="${done.has('resp')?'done':''}">${done.has('resp')?'✅':'⬜'} Revisa vista móvil</span><span>⬜ Publicar</span>`}
+function render(){cont.innerHTML=placed.length?placed.map((k,i)=>`<div class="el ${W[k].full?'full':''}">${W[k].h}<button class="x" data-i="${i}">✕</button></div>`).join(''):'<div class="empty">Arrastra aquí un widget ↓</div>';
+ cont.querySelectorAll('.x').forEach(b=>b.onclick=()=>{placed.splice(+b.dataset.i,1);render()});rm()}
+function add(k){placed.push(k);render()}
+wl.querySelectorAll('.wg').forEach(g=>{g.ondragstart=e=>e.dataTransfer.setData('w',g.dataset.w);g.onclick=()=>add(g.dataset.w)});
+cont.ondragover=e=>{e.preventDefault();cont.classList.add('over')};cont.ondragleave=()=>cont.classList.remove('over');
+cont.ondrop=e=>{e.preventDefault();cont.classList.remove('over');const k=e.dataTransfer.getData('w');if(k)add(k)};
+document.querySelectorAll('.ed-top .dev button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ed-top .dev button').forEach(x=>x.classList.remove('on'));b.classList.add('on');canvas.className='canvas '+b.dataset.d;if(b.dataset.d==='mobile'&&placed.length){done.add('resp');rm();toast('📲 Así se ve en el celular')}});
+document.getElementById('pub').onclick=()=>{const miss=need.filter(k=>!placed.includes(k));
+ if(miss.length)return toast('Faltan widgets: '+miss.map(k=>W[k].n).join(', '));
+ if(!done.has('resp'))return toast('📲 Primero revisa la vista móvil');
+ addXP('build',120,'¡Página publicada!');confetti(100)};
+render()})();
+
+connectGame('connect3','c3s',[
+ ['📦 Contenedor','Caja que organiza elementos con Flexbox o Grid'],
+ ['🧱 Widget','Pieza con contenido: título, imagen, botón…'],
+ ['🎨 Pestaña Estilo','Colores, tipografía, bordes y sombras'],
+ ['⚙️ Pestaña Avanzado','Márgenes, animaciones, CSS, ocultar en móvil'],
+ ['🌍 Globales','Colores y fuentes que se aplican a todo el sitio'],
+ ['🏗️ Theme Builder (Pro)','Diseñar encabezado, pie y plantillas del sitio'],
+ ['⚛️ Editor V4 (Atómico)','Clases, variables y componentes reutilizables']
+],'c3',120,'#b46cff');
+
+/* ================= JEFE FINAL: QUIZ ================= */
+(()=>{const Q=[
+ ['¿Cuál es la puerta de entrada más común de los hackeos en WordPress?',['El núcleo de WordPress','Plugins y temas desactualizados','El navegador del visitante','El certificado SSL'],1,'Los plugins y temas sin actualizar con fallas conocidas son el blanco favorito de los bots.'],
+ ['Un bot prueba miles de contraseñas en tu login. ¿Cómo se llama ese ataque?',['Phishing','Inyección SQL','Fuerza bruta','DDoS'],2,'Fuerza bruta = probar combinaciones hasta acertar. Se frena limitando intentos y con 2FA.'],
+ ['¿Qué línea de wp-config.php bloquea el editor de temas/plugins del panel?',["define('WP_DEBUG', true);","define('DISALLOW_FILE_EDIT', true);","$table_prefix = 'wp_';","define('WP_CACHE', true);"],1,'DISALLOW_FILE_EDIT evita que alguien con acceso al panel inyecte código desde el editor.'],
+ ['¿Qué permisos son los recomendados para los archivos de WordPress?',['777','666','644','000'],2,'Archivos 644 y carpetas 755. 777 deja que cualquiera escriba.'],
+ ['¿Qué dos partes necesita un backup completo de WordPress?',['Solo la carpeta wp-admin','Archivos + base de datos','Solo la base de datos','El tema y el logo'],1,'Archivos (sobre todo wp-content y wp-config.php) + la base de datos MySQL.'],
+ ['En la regla 3‑2‑1, ¿qué significa el "1"?',['1 backup al año','1 copia fuera del servidor','1 solo plugin de backup','1 contraseña'],1,'Al menos una copia guardada fuera (nube, otro servidor) por si el hosting falla.'],
+ ['¿Qué comando de WP‑CLI exporta la base de datos?',['wp db export','wp backup now','mysql export wp','wp core download'],0,'wp db export genera un .sql; wp db import lo restaura.'],
+ ['¿Qué backup copia solo lo que cambió desde el ÚLTIMO backup (de cualquier tipo)?',['Completo','Diferencial','Incremental','Espejo'],2,'Incremental: el más liviano, pero restauras con toda la cadena.'],
+ ['En Elementor, ¿dónde cambias colores y fuentes para TODO el sitio?',['En cada widget','En Ajustes del sitio → Globales','En phpMyAdmin','En wp-config.php'],1,'Los Globales aplican el cambio en todas las páginas a la vez.'],
+ ['En Elementor, ¿qué elemento organiza a los widgets con Flexbox o Grid?',['El Contenedor','El Historial','El Theme Builder','La pestaña Avanzado'],0,'El contenedor es la "caja"; dentro van widgets u otros contenedores.']
+];
+let i=0,score=0;const qt=document.getElementById('qtext'),qo=document.getElementById('qopts'),qe=document.getElementById('qexpl'),qn=document.getElementById('qnext'),hp=document.getElementById('hp'),boss=document.getElementById('boss');
+function show(){const q=Q[i];document.getElementById('qn').textContent=`PREGUNTA ${i+1}/${Q.length}`;qt.textContent=q[0];qe.textContent='';qn.style.display='none';
+ qo.innerHTML=q[1].map((o,k)=>`<button class="opt" data-k="${k}">${String.fromCharCode(65+k)}) ${o.replace(/</g,'&lt;')}</button>`).join('');
+ qo.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qo.dataset.lock==='1')return;qo.dataset.lock='1';const k=+b.dataset.k;
+  qo.children[q[2]].classList.add('ok');
+  if(k===q[2]){score++;qe.innerHTML='✅ '+q[3];boss.style.transform='scale(.85) rotate(-10deg)';setTimeout(()=>boss.style.transform='',300)}
+  else{b.classList.add('no');qe.innerHTML='❌ '+q[3];boss.style.transform='scale(1.2)';setTimeout(()=>boss.style.transform='',300)}
+  hp.style.width=(100-score/Q.length*100)+'%';document.getElementById('qscore').textContent='Aciertos: '+score;
+  qn.style.display='inline-block';qn.textContent=i<Q.length-1?'Siguiente ▶':'Ver resultado 🏁'});qo.dataset.lock='0'}
+let finished=false;
+qn.onclick=()=>{
+ if(finished){finished=false;i=0;score=0;hp.style.width='100%';boss.textContent='👾';document.getElementById('qscore').textContent='Aciertos: 0';return show()}
+ i++;if(i<Q.length)return show();
+ finished=true;const win=score>=7;boss.textContent=win?'💥':'😈';
+ qt.textContent=win?`¡Derrotaste al Hacker del Caos! (${score}/10)`:`El jefe sobrevivió (${score}/10). Necesitas 7 aciertos. ¡Repasa e inténtalo de nuevo!`;
+ qo.innerHTML='';qe.textContent='';qn.textContent='🔁 Jugar otra vez';
+ if(win){addXP('boss',score*14,'¡Jefe derrotado!');document.getElementById('b4').classList.add('on');confetti(160);setTimeout(()=>document.getElementById('creditos').scrollIntoView(),2500)}};
+show()})();
+</script>
+</body>
+</html>
