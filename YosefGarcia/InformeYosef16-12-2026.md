@@ -52,3 +52,55 @@ Un sitio en WordPress guarda su información en dos partes que deben respaldarse
 - **Respaldo manual o desde el hosting:** Exportar la base de datos desde phpMyAdmin (o con `wp db export` mediante WP-CLI) y comprimir la carpeta `wp-content` junto con `wp-config.php`.
 - **Regla práctica 3-2-1:** Conservar tres copias de los datos en dos soportes distintos, manteniendo al menos una fuera del mismo servidor donde corre la web.
 - **Probar la restauración:** Verificar de vez en cuando que el respaldo realmente se puede restaurar en un entorno de prueba, especialmente antes de actualizar Elementor o WordPress.
+
+## 6. Capturas del sitio
+
+Capturas tomadas desde el editor de Elementor, organizadas por cada una de las cuatro páginas del sitio.
+
+### Inicio
+
+Portada principal con el título *Paisajes en Ecuador* y el botón **Examinar**:
+
+![Portada de la página de inicio](imagenes/home-1-portada.png)
+
+Sección del Parque Nacional Cajas con su descripción e imagen:
+
+![Sección Parque Nacional Cajas](imagenes/home-2-cajas.png)
+
+Bloque de cierre *¿Listo para explorar?* con acceso a contacto:
+
+![Cierre de la página de inicio](imagenes/home-3-cierre.png)
+
+### Sobre el proyecto
+
+Encabezado *Sobre el proyecto* y el bloque *Nuestro objetivo*:
+
+![Sobre el proyecto y objetivo](imagenes/conocenos-1-objetivo.png)
+
+Bloque *¿Tienes sugerencias?* con el botón **Escríbenos**:
+
+![Sección de sugerencias](imagenes/conocenos-2-sugerencias.png)
+
+### Rutas
+
+Portada de la página de rutas y la ficha del *Volcán Chimborazo*:
+
+![Portada de rutas y Chimborazo](imagenes/rutas-1-chimborazo.png)
+
+Fichas del *Volcán Cotopaxi* y el *Parque Nacional Cajas*:
+
+![Rutas: Cotopaxi y Cajas](imagenes/rutas-2-cotopaxi-cajas.png)
+
+Bloque de cierre *¿Dudas con tu ruta?* con el botón **Preguntar**:
+
+![Cierre de la página de rutas](imagenes/rutas-3-dudas.png)
+
+### Contacto
+
+Portada de la página de contacto con el formulario y los datos:
+
+![Portada de contacto](imagenes/contacto-1-portada.png)
+
+Formulario *Escríbenos* e información de contacto (correo, teléfono, dirección y redes):
+
+![Formulario e información de contacto](imagenes/contacto-2-formulario.png)
