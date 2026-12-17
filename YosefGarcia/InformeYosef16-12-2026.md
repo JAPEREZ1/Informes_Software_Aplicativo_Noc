@@ -17,6 +17,10 @@ El sitio utiliza **Elementor**, un maquetador visual (*page builder*) para WordP
 
 En este proyecto, Elementor se empleó para adaptar una plantilla multipágina (portada, página informativa, página de rutas y página de contacto) con encabezados ilustrados de montaña y botones enlazados entre secciones.
 
+Lista de plugins instalados en el sitio (Elementor, Modula, SureForms, Astra, UAE, entre otros), vista desde el panel de WordPress:
+
+![Plugins instalados en el panel de WordPress](imagenes/plugins-instalados.png)
+
 ## 3. Otro plugin recomendado: Modula
 
 **Modula** es un plugin gratuito de galerías fotográficas para WordPress que encaja muy bien en un sitio de paisajes.
